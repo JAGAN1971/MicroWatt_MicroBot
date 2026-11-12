@@ -65,3 +65,365 @@ Verified results:
 - Staged: .gitignore, documentation/{COMMANDS_AND_RESULTS,PROJECT_HANDOVER,PROJECT_MASTER,PROJECT_PROGRESS}.md
 - Decision: microwatt/ is git-ignored by the outer repo (it will be its own clone).
 Errors: none (only the default-branch hint message).
+
+## Stage 1, Step 6: First commit
+
+Commands: git add documentation/; git commit -m "Stage 1: project structure and documentation"; git log --oneline
+
+Verified results:
+- [master (root-commit) 68ae59d] 5 files changed, 189 insertions(+)
+- git log: 68ae59d (HEAD -> master) Stage 1: project structure and documentation
+Errors: none.
+STAGE 1 COMPLETE.
+
+## Stage 2, Step 1: Clone official MicroWatt
+
+Commands: git clone https://github.com/antonblanchard/microwatt.git; cd microwatt; git log --oneline -1; git remote -v; ls
+
+Verified results:
+- Origin: https://github.com/antonblanchard/microwatt.git
+- HEAD: f341bed ECPIX-5: Fix conflict in driving soc_rst signal (#472)
+- Top-level items seen include: Makefile, README.md, microwatt.core, soc.vhdl, core_tb.vhdl,
+  gpio.vhdl, syscon.vhdl, xics.vhdl, wishbone_arbiter.vhdl, wishbone_types.vhdl,
+  sim_console.vhdl, sim_bram.vhdl, sim_16550_uart.vhdl, sim_pp_uart.vhdl, uart16550/,
+  hello_world/, tests/, scripts/, include/, run.py
+- No dedicated PWM or timer file seen by name (unconfirmed; inspect in Stage 3).
+Errors: none.
+
+## Stage 2, Step 1: Clone official MicroWatt
+
+Commands: git clone https://github.com/antonblanchard/microwatt.git; cd microwatt; git log --oneline -1; git remote -v; ls
+
+Verified results:
+- Origin: https://github.com/antonblanchard/microwatt.git
+- HEAD: f341bed ECPIX-5: Fix conflict in driving soc_rst signal (#472)
+- Top-level items seen include: Makefile, README.md, microwatt.core, soc.vhdl, core_tb.vhdl,
+  gpio.vhdl, syscon.vhdl, xics.vhdl, wishbone_arbiter.vhdl, wishbone_types.vhdl,
+  sim_console.vhdl, sim_bram.vhdl, sim_16550_uart.vhdl, sim_pp_uart.vhdl, uart16550/,
+  hello_world/, tests/, scripts/, include/, run.py
+- No dedicated PWM or timer file seen by name (unconfirmed; inspect in Stage 3).
+Errors: none.
+
+## Stage 2, Step 2: README inspection
+
+Commands: wc -l README.md; grep -n -i -E "ghdl|simulat|make|powerpc|toolchain|hello" README.md
+
+Verified results:
+- README.md has 199 lines.
+- Line 10: "Simulation using ghdl" section. Line 19-22: powerpc64le toolchain, prefix powerpc64le-linux-gnu-.
+- Lines 34-39: ghdl backend requirement (LLVM mentioned). Line 47: make. Line 64: main_ram.bin symlink.
+- Line 193: make -j$(nproc) check.
+- Not yet read in full; do not act on fragments.
+Errors: none.
+
+## Stage 2, Step 3: README simulation section (lines 10-70)
+
+Command: sed -n '10,70p' README.md
+
+Verified results:
+- GHDL needs LLVM or gcc backend (not all distros; Debian/Ubuntu said to lack it).
+- Build: `make` inside microwatt/ (DOCKER=1 / PODMAN=1 optional, not used).
+- Firmware loaded via main_ram.bin symlink (MicroPython example).
+- Output ended at line 70, mid-example; running instructions not yet seen.
+Errors: none.
+
+## Stage 2, Step 4: make (simulation build)
+
+Command: make 2>&1 | tail -40
+
+Observed (last 40 lines only): ghdl -c --std=08 -Psim-unisim ... -e dcache_tb / dmi_dtm_tb / wishbone_bram_tb / soc_reset_tb; no error text visible.
+Not confirmed: exit status; whether core_tb was built (earlier output not seen).
+
+## Stage 2, Step 5: Confirm build outputs
+
+Commands: make > /dev/null 2>&1; echo "make exit code: $?"; find . -maxdepth 1 -type f -executable -newer README.md | sort
+
+Verified results:
+- make exit code: 0
+- Executables: core_tb, dcache_tb, dmi_dtm_tb, icache_tb, run.py (pre-existing script), soc_reset_tb, wishbone_bram_tb
+Errors: none.
+
+## Stage 2, Step 6: Running instructions and test programs
+
+Commands: sed -n '70,110p' README.md; ls hello_world; ls tests | head -30
+
+Verified results:
+- README: run with ./core_tb; firmware loaded from main_ram.bin; rest is Vivado/FuseSoC (not used).
+- hello_world/: Makefile, head.S, hello_world.bin, hello_world.c, hello_world.elf, hello_world.hex, powerpc.lds
+- tests/: first 30 entries are N.bin / N.out pairs (1, 10, 100, 1000, 101...110). Full listing not seen.
+Errors: none.
+
+## Stage 2, Step 6: Running instructions and test programs
+
+Commands: sed -n '70,110p' README.md; ls hello_world; ls tests | head -30
+
+Verified results:
+- README: run with ./core_tb; firmware loaded from main_ram.bin; rest is Vivado/FuseSoC (not used).
+- hello_world/: Makefile, head.S, hello_world.bin, hello_world.c, hello_world.elf, hello_world.hex, powerpc.lds
+- tests/: first 30 entries are N.bin / N.out pairs (1, 10, 100, 1000, 101...110). Full listing not seen.
+Errors: none.
+
+## Stage 2, Step 7: Run core_tb with hello_world.bin
+
+Commands: ln -sf hello_world/hello_world.bin main_ram.bin; timeout 60 ./core_tb > simulation/hello_world_run.log 2>&1
+
+Verified results:
+- main_ram.bin -> hello_world/hello_world.bin
+- Exit code 124 (timeout stopped the run; expected)
+- Log: 712657 lines; trace shows instruction decode/execute up to ~1539005 ns
+- grep -a -i "hello": no matches (console output not yet found)
+Errors: none from the simulator; output of the program still unconfirmed.
+
+## Stage 2, Step 8: Look for console output
+
+Commands: grep -a -v "report note" simulation/hello_world_run.log | head -20; grep -n -i -E "puts|putchar|printf|uart|poor" hello_world/hello_world.c | head -15
+
+Verified results:
+- First 20 non-"report note" lines: numeric_std metavalue warnings at 0 ms and 5 ns; core_debug.vhdl:375:13 "Assertion violation" (assertion error) at 5 ns and 15 ns.
+- hello_world.c uses puts(mw_logo1), putchar(...) for git hash digits, puts("-dirty"), puts(mw_logo2), and an echo loop with putchar(c) (lines 30-50).
+- Console text not found yet. Cause of assertions unconfirmed (suspected reset-time only).
+
+## Stage 2, Step 9: Search for console text
+
+Commands: grep -a -n -v -E "report note|assertion|numeric_std" hello_world_run.log | head -20; grep for putchar/UART in hello_world/*.c *.h; grep -rn putchar include/
+
+Verified results:
+- Leftover lines are trace lines with stray characters spliced in, e.g. "(repor t note)", "(re.port note)".
+- Line 50: "Debug socket ready".
+- dcache note at 8141: data=200A202020202E20 (ASCII space/newline/period pattern; suspected logo text, unconfirmed).
+- include/console.h:6: int putchar(int c);  (declaration only)
+- hello_world.c putchar uses at lines 37, 39, 48, 50.
+Hypothesis (unconfirmed): console stdout interleaved with stderr trace.
+
+## Stage 2, Step 10: Separate stdout and stderr
+
+Command: timeout 30 ./core_tb > simulation/hw_stdout.log 2> simulation/hw_stderr.log
+
+Verified results:
+- Exit code 124 (timeout).
+- hw_stdout.log: 352436 lines, starts with icache.vhdl "report note" lines (ROW_SIZE = 8 ...). hw_stderr.log: 10 lines (not yet read).
+- Conclusion: the VHDL report trace goes to stdout. Earlier hypothesis was wrong.
+- Display shows staircase indentation (cause unconfirmed).
+
+## Stage 2, Step 11: stderr content and putchar search
+
+Commands: cat -v simulation/hw_stderr.log; grep -rn "putchar" --include=*.c --include=*.S --include=*.h --include=Makefile . | grep -v ^./micropython | head -10
+
+Verified results:
+- hw_stderr.log (10 lines): ASCII logo, "Microwatt, it works.", "HDL Git SHA1: f341bed306a9a7", lines end with ^M (\r).
+- Git SHA matches clone commit f341bed.
+- putchar callers found in tests/mmu/mmu.c and tests/privileged/privileged.c; definition not found in this search.
+- Console = stderr; VHDL trace = stdout.
+
+## Stage 2, Step 12: lib/ and include/
+
+Commands: ls lib include; grep -n -E "putchar|potato_uart|uart" lib/console.c | head -15
+
+Verified results:
+- include/: console.h io.h microwatt_soc.h ; lib/: console.c
+- console.c (first 15 matches): uart_is_std, static uart_base, uart_divisor(), potato_uart_reg_read/write via readq/writeq(uart_base + offset), potato_uart_rx_empty/tx_full/read/write, offsets POTATO_CONSOLE_STATUS, POTATO_CONSOLE_RX.
+- Output truncated at potato_uart_write; putchar and 16550 path not yet seen.
+
+## Stage 2, Step 13: Memory map and io.h
+
+Commands: cat include/microwatt_soc.h; cat include/io.h
+
+Verified results (memory map):
+- MEMORY_BASE 0x00000000, DRAM_BASE 0x40000000, BRAM_BASE 0x80000000
+- SYSCON_BASE 0xc0000000, UART_BASE 0xc0002000, XICS_ICP_BASE 0xc0004000, XICS_ICS_BASE 0xc0005000
+- SPI_FCTRL_BASE 0xc0006000, GPIO_BASE 0xc0007000
+- DRAM_CTRL_BASE 0xc8000000, LETH_CSR_BASE 0xc8020000, LETH_SRAM_BASE 0xc8030000, LSDC_CSR_BASE 0xc8040000, LSDC2_CSR_BASE 0xc8048000
+- SPI_FLASH_BASE 0xf0000000, DRAM_INIT_BASE 0xff000000
+- IRQ numbers: UART0 0, ETHERNET 1, UART1 2, SDCARD 3, GPIO 4, SDCARD2 5
+- SYSCON regs: SIGNATURE 0x00, INFO 0x08, BRAMINFO 0x10, DRAMINFO 0x18, CLKINFO 0x20, CTRL 0x28, GIT_INFO 0x50, CPU_CTRL 0x58, TB_CTRL 0x60 (others in file)
+- Potato UART: TX 0x00, RX 0x08, STATUS 0x10 (RX_EMPTY 1, TX_EMPTY 2, RX_FULL 4, TX_FULL 8), CLOCK_DIV 0x18, IRQ_EN 0x20
+- GPIO regs: DATA_OUT 0x00, DATA_IN 0x04, DIR 0x08, DATA_SET 0x10, DATA_CLR 0x14, INT_EN 0x20, INT_STAT 0x24, INT_CLR 0x30, INT_TYPE 0x34, INT_BOTH_EDGE 0x38, INT_LEVEL 0x3C
+- io.h: readb/readw/readl/readq and writeb/writew/writel/writeq using lbzcix/lhzcix/lwzcix/ldcix and stbcix/sthcix/stwcix/stdcix, each preceded by sync.
+Not verified: GPIO pin count, soc.vhdl address decoding, existence of any PWM/timer in VHDL.
+Errors: none.
+
+## Stage 2, Step 14: core_tb runtime options
+
+Command: ./core_tb --help 2>&1 | head -30
+
+Verified results (first 30 lines only):
+- --stop-time=X (e.g. 1ns, no spaces), --vcd=FILENAME, --vcd-nodate, --vcd-4states
+- --assert-level=LEVEL (note, warning, error, failure, none), --ieee-asserts=POLICY (enable, disable, disable-at-0), --asserts=POLICY
+- --unbuffered, --no-run, --list-features, --disp-tree, -gNAME=VALUE
+Errors: none.
+
+## Stage 2, Step 15: Short waveform run
+
+Command: ./core_tb --stop-time=100us --vcd=$HOME/MicroWatt_MicroBot/simulation/core_100us.vcd > /dev/null 2> simulation/core_100us_console.log
+Verified: exit code 0; core_100us.vcd = 36 MB; header has $version GHDL v0 and $timescale 1 fs.
+Not yet inspected: signals, core_100us_console.log.
+
+## Stage 2, Step 16: GTKWave launch
+
+Command: gtkwave core_100us.vcd &
+Observed: GTKWave v3.3.104 loaded; start time [0], end time [100000000000] (=100 us at 1 fs timescale).
+Warnings (harmless): dconf-WARNING (no dconf service in WSL). ps2pdf not found (PDF export only; not needed).
+Not confirmed: GTKWave window visible, core_tb in SST, signals toggling, console log contents.
+
+## Stage 2, Step 17: GTKWave view (from user screenshot)
+
+Verified: GTKWave window opened; SST top = core_tb; soc0 children: bram, dtm, processors(0)/core (cr_file_0, dcache_0, debug_0, decode1_0, decode2_0, execute1_0, fetch1_0, icache_0, loadstore1_0, mmu_0, register_file_0, with_fpu, writeback_0), syscon0, uart0_16550, wishbone_arbiter_0, wishbone_debug, xics_icp, xics_ics. clk appended and toggles.
+STAGE 2 COMPLETE.
+
+## Stage 3, Step 1: soc.vhdl generics
+
+Command: wc -l soc.vhdl; grep -n -i -E "gpio|generic|HAS_|NGPIO" soc.vhdl | head -40
+
+Verified results:
+- soc.vhdl is 1192 lines.
+- Line 100: HAS_GPIO : boolean := false;  Line 101: NGPIO : natural := 32
+- Lines 148-150: ports gpio_out, gpio_dir (out), gpio_in (in, default all '0'), each NGPIO bits.
+- Other generics default false: HAS_DRAM, HAS_SPI_FLASH, HAS_LITEETH, HAS_UART1, HAS_SD_CARD, HAS_SD_CARD2, HAS_LCD. HAS_FPU and HAS_BTC default true.
+- Comment line 27: 0xc0007000 GPIO controller; line 53: IRQ 4 = GPIO.
+Not verified: whether core_tb sets HAS_GPIO; address decode; any PWM/timer block.
+
+## Stage 3, Step 2: core_tb.vhdl instantiation
+
+Command: wc -l core_tb.vhdl; grep -n -i -E "soc|generic map|=>|gpio" core_tb.vhdl; grep -l -i -E "pwm|timer" *.vhdl
+
+Verified results:
+- core_tb.vhdl: 49 lines. soc0: entity work.soc, generic map: SIM=>true, MEMORY_SIZE=>(384*1024), RAM_INIT_FILE=>"main_ram.bin", CLK_FREQ=>100000000. Ports: rst, system_clk.
+- No HAS_GPIO set; no gpio ports connected.
+- grep -l pwm|timer over top-level *.vhdl: no files (subfolders not searched).
+
+## Stage 3, Step 3: GPIO wiring in soc.vhdl
+
+Command: grep -n -i -E "SLAVE_IO_GPIO|gpio_0|HAS_GPIO|gpio_out|gpio_in|gpio_dir" soc.vhdl; grep -rl -i -E "pwm|timer" --include=*.vhdl . | head
+
+Verified results:
+- Line 749: address decode selects SLAVE_IO_GPIO. Lines 775-776, 809-810: bus routing to/from GPIO.
+- Lines 1020-1033: gpio0_gen: if HAS_GPIO generate; wb_in/wb_out, gpio_in/out/dir, intr connected.
+- Line 1045: int_level_in(4) <= gpio_intr.
+- PWM/timer mentions only in fpga/top-antmicro-artix-dc-scm.vhdl, fpga/top-orangecrab0.2.vhdl, fpga/top-arty.vhdl (not opened).
+
+## Stage 3, Step 4: gpio.vhdl (lines 1-120 of 166)
+
+Command: wc -l gpio.vhdl; sed -n '1,120p' gpio.vhdl
+
+Verified results:
+- gpio.vhdl: 166 lines. Generic NGPIO=32. Ports: clk, rst, wb_in, wb_out, gpio_in, gpio_out, gpio_dir (1=output, 0=input), intr.
+- gpio_out <= reg_data; gpio_dir <= reg_dirn (direction does not gate output internally).
+- Registers decoded on wb_in.adr(4 downto 0), 4 bytes per reg: DATA_OUT 00000, DATA_IN 00001 (returns reg_in1), DIR 00010, DATA_SET 00100, DATA_CLR 00101, INT_EN 01000, INT_STAT 01001, INT_CLR 01100, INT_TYPE 01101, INT_BOTH_EDGE 01110, INT_LEVEL 01111.
+- DATA_SET and DATA_CLR not in the read mux (read as 0).
+- Read data zero-padded to bus width; reg_in0/1/2 exist (input sampling stages).
+Not verified: lines 121-166 (write logic, synchroniser); readl vs readq behaviour.
+
+## Stage 3, Step 5: gpio.vhdl lines 120-166
+
+Command: sed -n '120,166p' gpio.vhdl
+
+Verified results:
+- Input path: reg_in0 <= gpio_in; reg_in1 <= reg_in0; reg_in2 <= reg_in1 (2-FF synchroniser, per file comment). DATA_IN reads reg_in1.
+- Reset: reg_data, reg_dirn, interrupt regs = 0 (all pins inputs, outputs 0).
+- Writes use wb_in.dat(NGPIO-1 downto 0): DATA_OUT replace, DIR replace, DATA_SET OR, DATA_CLR AND NOT.
+- Not verified: readl/writel vs readq/writeq lane behaviour; actual bus read/write to 0xc0007000.
+
+## Stage 3, Step 6: core_tb.vhdl in full (49 lines)
+
+Command: cat core_tb.vhdl
+
+Verified results:
+- Libraries ieee (std_logic_1164, numeric_std), work (common, wishbone_types).
+- entity core_tb (no ports); signals clk, rst : std_logic; clk_period = 10 ns.
+- soc0: entity work.soc, generics SIM, MEMORY_SIZE 384*1024, RAM_INIT_FILE "main_ram.bin", CLK_FREQ 100000000; ports rst, system_clk.
+- clk_process (50% duty, 10 ns), rst_process (high for 10*clk_period then low), jtag: entity work.sim_jtag.
+
+## Stage 3, Step 7: core_tb build command
+
+Command: touch core_tb.vhdl; make -n core_tb | grep -E "ghdl.*-e core_tb"
+
+Verified result (single line):
+ghdl -c --std=08 -Psim-unisim -Wl,sim_vhpi_c.o -Wl,sim_bram_helpers_c.o -Wl,sim_console_c.o -Wl,sim_jtag_socket_c.o
+ <ordered file list: decode_types common wishbone_types fetch1 utils plrufn cache_ram icache predecode decode1 helpers insn_helpers
+  control decode2 register_file cr_file crhelpers ppc_fx_insns rotator logical countbits multiply multiply-32s divider execute1
+  loadstore1 mmu dcache writeback core_debug core fpu pmu bitsort wishbone_arbiter wishbone_bram_wrapper sync_fifo
+  wishbone_debug_master xics syscon gpio soc spi_rxtx spi_flash_ctrl git sim_console sim_pp_uart sim_bram_helpers sim_bram
+  sim_jtag_socket sim_jtag dmi_dtm_xilinx sim_16550_uart foreign_random glibc_random glibc_random_helpers (all .vhdl)> core_tb.vhdl -e core_tb
+Note: touch changed only the timestamp of core_tb.vhdl (content unchanged); make will rebuild core_tb next time.
+Not verified: --workdir use for a custom top level.
+
+## Stage 3, Step 8: robot_tb.vhdl and first build
+
+Created: testbench/robot_tb.vhdl (core_tb pattern + HAS_GPIO=>true, NGPIO=>32, gpio_out/gpio_dir/gpio_in signals; no sensor/motors yet).
+Command: ghdl -c --std=08 --workdir=$HOME/MicroWatt_MicroBot/simulation/work -Psim-unisim -Wl,<4 C .o files> <ordered vhdl list> ../testbench/robot_tb.vhdl -e robot_tb
+Verified results:
+- ghdl exit: 0 (no errors printed)
+- Executable: microwatt/robot_tb (6888024 bytes). simulation/work is EMPTY: --workdir did not place files there (location of library files unknown).
+Not verified: running robot_tb; where GHDL stored library files; git cleanliness of microwatt/.
+
+## Stage 3, Step 9: git cleanliness and relocation
+
+Commands: git status --short (in microwatt/); mv robot_tb ~/MicroWatt_MicroBot/simulation/robot_tb
+Verified: git status --short printed nothing (microwatt/ clean as far as Git reports; ignore rules not checked).
+robot_tb now at simulation/robot_tb (6888024 bytes).
+Note: RAM_INIT_FILE is relative ("main_ram.bin"); run from microwatt/ (unverified).
+
+## Stage 3, Step 10: run robot_tb
+
+Command: (from microwatt/) simulation/robot_tb --stop-time=20us --vcd=simulation/robot_20us.vcd > /dev/null 2> simulation/robot_20us_console.log
+Verified: exit 0; robot_20us.vcd 7.0 MB; 16 lines mention gpio; gpio_out/gpio_dir/gpio_in [31:0] declared (twice: likely top level and soc0, unconfirmed).
+VCD comments: wb_gpio_in / wb_gpio_out "not handled" (record signals not dumped).
+Not verified: CPU access to GPIO (needs test firmware); robot_20us_console.log contents.
+
+## Stage 3, Step 11: hello_world build files
+
+Command: cat Makefile; cat powerpc.lds; head -60 head.S (in microwatt/hello_world)
+Verified:
+- CROSS_COMPILE default powerpc64le-linux-gnu- (host not ppc64/ppc64le).
+- CFLAGS: -Os -g -Wall -std=c99 -msoft-float -mno-string -mno-multiple -mno-vsx -mno-altivec -mlittle-endian -fno-stack-protector -mstrict-align -ffreestanding -fdata-sections -ffunction-sections -I../include
+- Link: ld -T powerpc.lds -o hello_world.elf hello_world.o head.o console.o; objcopy -O binary -> .bin; console.o from ../lib/console.c
+- powerpc.lds: .head at 0; .text/.rodata at 0x1000; .data at 0x1800; then .bss (aligned 0x80), 0x2000 bytes stack, __stack_top.
+- head.S (first 60 lines): _start at 0 does b boot_entry; MicroWatt enters LE at 0x0; boot_entry not yet seen.
+Not verified: boot_entry code; linker behaviour if .text exceeds 0x800 bytes.
+
+## Stage 3, Step 12: boot_entry and template copy
+
+Command: sed -n '60,200p' head.S; mkdir -p firmware/gpio_test; cp head.S powerpc.lds Makefile firmware/gpio_test/
+Verified:
+- boot_entry: zeroes .bss with dcbz in 64-byte blocks; loads __stack_top into r1, stdu r0,-32(r1); calls main via mtctr/bctrl; then attn; b .
+- Exception stubs (b .) at 0x300..0xf80.
+- firmware/gpio_test/ contains Makefile head.S powerpc.lds (paths ../include ../lib ../scripts still need fixing).
+Not verified: whether attn halts core_tb.
+
+## Stage 3, Step 13: Makefile paths fixed (firmware/gpio_test)
+
+Commands: sed -i to replace ../include, ../lib/, ../scripts/ with $(MW)/...; hello_world -> gpio_test; sed -i '1i MW ?= $(HOME)/MicroWatt_MicroBot/microwatt'
+Verified (grep): line 1 MW ?= ...; CFLAGS has -I$(MW)/include; console.o from $(MW)/lib/console.c; targets gpio_test.elf/.bin/.hex; bin2hex via $(MW)/scripts.
+Not verified: build itself (gpio_test.c not yet written); implicit rules for gpio_test.o and head.o.
+
+## Stage 3, Step 14: console API
+
+Command: cat include/console.h; sed -n '1,60p' hello_world/hello_world.c
+Verified:
+- console.h: console_init(void); console_set_irq_en(bool,bool); getchar(void); putchar(int); puts(const char*); strlen if !__USE_LIBC. Needs <stdbool.h> before it.
+- hello_world.c: include order stdint, stdbool, console.h, io.h, microwatt_soc.h; main calls console_init(); uses readq(SYSCON_BASE + SYS_REG_GIT_INFO); infinite echo loop at end.
+- No printf; hex printing must be hand-written with putchar.
+
+## Stage 3, Step 15: first build of gpio_test (SOURCE CORRUPTED)
+
+Verified: make gpio_test.bin ran: gcc -> gpio_test.o, head.o, console.o; ld -T powerpc.lds -> gpio_test.elf; objcopy -> gpio_test.bin (5752 bytes). Cross-compiler and Makefile work.
+PROBLEM: the heredoc for gpio_test.c was corrupted by pasting (shell command text spliced into the C file; final lines missing). The binary must NOT be trusted or run.
+Action: rewrite gpio_test.c alone, verify with wc -l / tail, then rebuild.
+
+## Stage 3, Step 15b: gpio_test.c rewritten
+
+Verified: wc -l gpio_test.c = 44; tail -8 ends with puts("GPIO TEST DONE\n"); return 0; }
+Next: grep for leftover shell text, make clean, rebuild gpio_test.bin.
+
+## Stage 3, Step 15c: clean rebuild of gpio_test
+
+Verified: grep for shell text in gpio_test.c: no matches (exit 1). make clean; make gpio_test.bin: no warnings/errors. gpio_test.bin = 5752 bytes (same size as the earlier build; cause not investigated).
+
+## Stage 3, Step 16: GPIO test run on simulated CPU
+
+Commands: ln -sf ../firmware/gpio_test/gpio_test.bin main_ram.bin; simulation/robot_tb --stop-time=2ms > /dev/null 2> simulation/gpio_test_console.log
+Verified console output:
+GPIO TEST START / DIR = 000000ff / DATA_OUT = 000000a5 / after CLR 0x0F = 000000a0 / after SET 0x42 = 000000e2 / DATA_IN = 00000000 / GPIO TEST DONE
+All values match predictions. readl/writel (32-bit) access to GPIO works.
+Exit code: 1 (unexpected; suspected attn/end-of-run, NOT verified).
+Note: a VCD run (simulation/gpio_test.vcd) was also made by mistake; size not checked.
