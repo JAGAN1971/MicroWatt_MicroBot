@@ -50,4 +50,9 @@ begin
 
     jtag: entity work.sim_jtag;
 
+    gpio_report: process(gpio_out)
+    begin
+        report "GPIO_OUT changed to " & to_hstring(gpio_out) & " at " & time'image(now);
+    end process;
+
 end;

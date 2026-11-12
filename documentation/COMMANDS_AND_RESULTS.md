@@ -427,3 +427,31 @@ GPIO TEST START / DIR = 000000ff / DATA_OUT = 000000a5 / after CLR 0x0F = 000000
 All values match predictions. readl/writel (32-bit) access to GPIO works.
 Exit code: 1 (unexpected; suspected attn/end-of-run, NOT verified).
 Note: a VCD run (simulation/gpio_test.vcd) was also made by mistake; size not checked.
+
+## Stage 3, Step 17: exit code 1 explained
+
+Command: robot_tb --stop-time=2ms 2>/dev/null | grep -a -v "report note" | tail -8
+Verified: cr_file.vhdl:104:17 @84545ns (assertion failure): end of test -> "simulation failed" -> exit 1. Run ends when firmware executes attn after main returns. Exit 1 + "end of test" = firmware finished; exit 0 from --stop-time = firmware did not finish.
+New: dcache.vhdl:976:13 @575ns (assertion error) "Assertion violation", cause unknown, run continued.
+gpio_test.vcd was 30 MB; deleted.
+STAGE 3 COMPLETE (GPIO reused via HAS_GPIO=>true in testbench/robot_tb.vhdl; no PWM/timer hardware).
+
+## Stage 4, Step 1: timebase search
+
+Command: grep timebase terms in syscon.vhdl; grep mftb in include lib hello_world
+Verified: syscon.vhdl only has tb_rdp/tb_frz outputs and SYS_REG_TB_CTRL (reset 0). No mftb use in include/lib/hello_world.
+Not verified: where the counter lives; tick rate; mftb in simulation.
+
+## Stage 4, Steps 2-3: timebase test (firmware/tb_test)
+
+Built tb_test.c (48 lines) with mftb inline asm; tb_test.bin 5648 bytes; no warnings.
+Run: robot_tb --stop-time=2ms, exit code 1 (normal end of test).
+Console: t0=0x4f9, t1=0x3010, t2=0x3011, t1-t0=0x2b17 (11031 ticks for 1000 volatile-loop iterations).
+Verified: mftb works and counts in simulation. NOT verified: tick rate (suspected 1 tick per 10 ns clock).
+
+## Stage 4, Steps 4-5: gpio_report in robot_tb
+
+Added to testbench/robot_tb.vhdl: process gpio_report(gpio_out) with report "GPIO_OUT changed to " & to_hstring(gpio_out) & " at " & time'image(now).
+Rebuilt robot_tb: ghdl exit 0 (to_hstring works). Stage 3 commit confirmed: 6401e53.
+Run with gpio_test.bin: GPIO_OUT log: XXXXXXXX @0 fs; 00000000 @15 ns; 000000A5 @25185 ns; 000000A0 @36455 ns; 000000E2 @50725 ns.
+Not verified: mftb tick rate (needs mftb reads around pin writes).

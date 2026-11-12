@@ -1,0 +1,36 @@
+MW ?= $(HOME)/MicroWatt_MicroBot/microwatt
+ARCH = $(shell uname -m)
+ifneq ("$(ARCH)", "ppc64")
+ifneq ("$(ARCH)", "ppc64le")
+	CROSS_COMPILE ?= powerpc64le-linux-gnu-
+endif
+endif
+
+CC = $(CROSS_COMPILE)gcc
+LD = $(CROSS_COMPILE)ld
+OBJCOPY = $(CROSS_COMPILE)objcopy
+
+CFLAGS = -Os -g -Wall -std=c99 -msoft-float -mno-string -mno-multiple -mno-vsx -mno-altivec -mlittle-endian -fno-stack-protector -mstrict-align -ffreestanding -fdata-sections -ffunction-sections -I$(MW)/include
+ASFLAGS = $(CFLAGS)
+LDFLAGS = -T powerpc.lds
+
+all: tb_test.hex
+
+console.o: $(MW)/lib/console.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+tb_test.elf: tb_test.o head.o console.o
+	$(LD) $(LDFLAGS) -o $@ $^
+
+tb_test.bin: tb_test.elf
+	$(OBJCOPY) -O binary $^ $@
+
+tb_test.hex: tb_test.bin
+	$(MW)/scripts/bin2hex.py $^ > tb_test.hex.tmp
+	mv -f tb_test.hex.tmp tb_test.hex
+
+clean:
+	@rm -f *.o tb_test.elf tb_test.bin tb_test.hex
+distclean: clean
+	rm -f *~
+

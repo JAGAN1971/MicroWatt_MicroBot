@@ -1,31 +1,30 @@
 # PROJECT PROGRESS
 
 ## Current Position
-- Stage: 3 (SoC and Peripheral Integration)
-- Step: 17 (investigate exit code 1; check gpio_test.vcd size) - PENDING
+- Stage: 4 (Ultrasonic Sensor Simulation)
+- Step: 6 (firmware calibrating mftb tick rate against GPIO edge times) - PENDING
 
 ## Completed
-- STAGE 1 COMPLETE (commit 68ae59d).
-- STAGE 2 COMPLETE.
-- Stage 3, Steps 1-15: SoC/GPIO analysis, robot_tb (HAS_GPIO) builds, firmware template, gpio_test.bin built.
-- Stage 3, Step 16: gpio_test ran on simulated MicroWatt; all GPIO register reads/writes correct via readl/writel (verified). Bus communication to GPIO VERIFIED.
+- STAGES 1, 2, 3 COMPLETE (Stage 3 commit 6401e53).
+- Stage 4, Step 1: syscon only has timebase control bits.
+- Stage 4, Steps 2-3: tb_test: mftb advances (11031 ticks per 1000-iteration loop). Tick rate unverified.
+- Stage 4, Steps 4-5: robot_tb has gpio_report process; GPIO_OUT changes logged with simulated time (verified).
 
 ## Key findings
-- GPIO_BASE 0xc0007000 regs: DATA_OUT 0x00, DATA_IN 0x04, DIR 0x08, DATA_SET 0x10, DATA_CLR 0x14. 32-bit readl/writel work.
-- Clock 100 MHz. No PWM/timer in SoC. Console = stderr, trace = stdout.
-- Run robot_tb from microwatt/ (main_ram.bin relative; currently -> gpio_test.bin).
-- Firmware build: make in firmware/gpio_test (cross-compiler verified).
+- GPIO_BASE 0xc0007000: DATA_OUT 0x00, DATA_IN 0x04, DIR 0x08, DATA_SET 0x10, DATA_CLR 0x14. 32-bit readl/writel work.
+- Clock 100 MHz. No PWM/timer hardware. Console = stderr, trace = stdout.
+- End of run: main returns -> attn -> "end of test" assertion -> exit 1 (= success). Exit 0 from --stop-time = not finished.
+- Build robot_tb: ghdl command from Stage 3 Step 8 without --workdir; mv robot_tb to simulation/. Run from microwatt/ (main_ram.bin symlink).
+- robot_tb output: grep -a "GPIO_OUT" on stdout for pin-change log.
 
 ## Proposed decisions (not final)
-- Pins: bit0 TRIG, bit1 ECHO, bits2-3 left dir, bits4-5 right dir, bit6/7 enables.
-- PWM: software via GPIO. Echo timing: test mftb in Stage 4.
+- Pins: bit0 TRIG(out), bit1 ECHO(in), bits2-3 left dir, bits4-5 right dir, bit6/7 enables.
+- PWM: software via GPIO.
 
 ## Open items
-- robot_tb exit code 1 after main returns: cause unverified.
-- core_debug.vhdl:375 assertions at 5/15 ns: NOT verified.
+- mftb tick rate vs real time.
+- core_debug.vhdl:375 and dcache.vhdl:976 assertions: causes NOT verified.
 - Console logs core_100us / robot_20us not inspected.
-- gpio_test.vcd size unchecked.
-- Stage 3 "PWM/timer" decision still to finalise.
 
 ## Exact Next Action
-Check gpio_test.vcd size, delete if large, inspect end of stdout for stop reason (Stage 3 Step 17).
+Write firmware/tb_cal (mftb before/after GPIO writes) (Stage 4 Step 6).
