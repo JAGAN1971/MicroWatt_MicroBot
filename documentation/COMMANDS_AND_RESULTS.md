@@ -503,3 +503,18 @@ Standalone testbench/hcsr04_tb.vhdl (no CPU): echo widths 10 cm=580 us, 30=1.74 
 First version of hcsr04_tb measured wrongly (sampled 1 ms after trigger); fixed with rising-edge timestamp.
 Not tested: firmware TIMEOUT path on CPU; CPU runs at >=300 cm.
 STAGE 4 COMPLETE (with those two items open).
+
+## CONSOLIDATED REFERENCE (as of commit b68615a)
+
+Environment: Ubuntu 22.04.5 on WSL2, x86_64; git 2.34.1, Python 3.10.12, GHDL 7.0.0-dev (LLVM 14), GTKWave 3.3.104, make 4.3, gcc 11.4.0, powerpc64le-linux-gnu-gcc 11.4.0, pygame 2.6.1, cocotb 1.8.1.
+
+Memory map (include/microwatt_soc.h): SYSCON 0xc0000000, UART 0xc0002000, XICS 0xc0004000/0xc0005000, SPI ctrl 0xc0006000, GPIO 0xc0007000. GPIO regs: DATA_OUT 0x00, DATA_IN 0x04, DIR 0x08, DATA_SET 0x10, DATA_CLR 0x14.
+
+Build robot_tb (run in microwatt/): the core_tb ghdl command from "make -n core_tb" (ghdl -c --std=08 -Psim-unisim -Wl,sim_vhpi_c.o -Wl,sim_bram_helpers_c.o -Wl,sim_console_c.o -Wl,sim_jtag_socket_c.o <ordered file list ending ...glibc_random_helpers.vhdl>) followed by ../robot_peripherals/ultrasonic_sensor/hcsr04.vhdl ../testbench/robot_tb.vhdl -e robot_tb; then mv robot_tb ../simulation/. New VHDL files go before robot_tb.vhdl in the list.
+Build firmware: cd firmware/<name>; make <name>.bin (templates head.S, powerpc.lds, Makefile copied from gpio_test, names sed-replaced).
+Run (from microwatt/): ln -sf ../firmware/<name>/<name>.bin main_ram.bin; ../simulation/robot_tb -gDISTANCE=N --stop-time=T 2> console.log > /dev/null
+Console = stderr, VHDL trace = stdout (GPIO_OUT changes logged by gpio_report in robot_tb). Exit 1 with "end of test" = firmware finished.
+
+Git commits: 68ae59d, 6401e53, 2b43666, bb0d46a, d344efd, b68615a.
+Firmware folders: gpio_test, tb_test, tb_cal, sensor_test (sources tracked; binaries ignored).
+Pitfall: long heredoc pastes were corrupted twice; paste one block at a time and check with wc -l and tail.

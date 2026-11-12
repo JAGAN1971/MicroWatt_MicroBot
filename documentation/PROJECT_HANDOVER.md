@@ -1,26 +1,24 @@
-# PROJECT HANDOVER (preliminary - regenerate with "Prepare Project Handover")
+# PROJECT HANDOVER (state at commit b68615a)
 
-## Summary
-MicroWatt-based virtual autonomous MicroBot. See PROJECT_MASTER.md for architecture and rules.
-
-## Environment (verified)
-Ubuntu 22.04.5 LTS on WSL2, x86_64. git 2.34.1, Python 3.10.12, GHDL 7.0.0-dev (LLVM 14),
-GTKWave 3.3.104, Make 4.3, gcc 11.4.0, powerpc64le-linux-gnu-gcc 11.4.0.
-Project root: ~/MicroWatt_MicroBot
+## How to continue
+Read PROJECT_MASTER.md, PROJECT_PROGRESS.md and COMMANDS_AND_RESULTS.md (consolidated reference at the end). Verify the environment with ls and git log. Do not repeat completed work. Give one small step at a time, explain it, wait for real output, never mark unverified work complete.
 
 ## Status
-- Completed: Stage 1 Step 1 (environment check).
-- In progress: Stage 1 Step 2 (folders + docs), pending user verification.
-- Not started: Stages 2-10. MicroWatt repo NOT yet cloned.
+Stages 1-4 complete. Stage 5 (motor driver and motors) not started.
 
-## Source files created
-documentation/PROJECT_MASTER.md, PROJECT_PROGRESS.md, COMMANDS_AND_RESULTS.md, PROJECT_HANDOVER.md
+## Key verified facts
+- MicroWatt (f341bed) simulates with GHDL; core_tb and our robot_tb both work.
+- GPIO exists but is off by default (HAS_GPIO=false); enabled in testbench/robot_tb.vhdl. 32-bit readl/writel OK. 2-FF input synchroniser.
+- Clock 100 MHz; mftb counts one tick per 10 ns.
+- Sensor: TRIG=gpio_out(0), ECHO->gpio_in(1), model robot_peripherals/ultrasonic_sensor/hcsr04.vhdl (ports trig, echo, distance_cm integer). robot_tb has generic DISTANCE (default 100) set with -gDISTANCE=N.
+- Firmware must call console_init(); no printf; include order stdint, stdbool, console.h, io.h, microwatt_soc.h. Round distance to nearest cm.
 
-## Unresolved issues
-None.
+## Important files
+testbench/robot_tb.vhdl, testbench/hcsr04_tb.vhdl, robot_peripherals/ultrasonic_sensor/hcsr04.vhdl, firmware/{gpio_test,tb_test,tb_cal,sensor_test}/, documentation/*.md.
 
-## Needs verification
-pygame, cocotb, git identity; GHDL vs MicroWatt; cross-compiler vs MicroWatt firmware.
+## Unresolved
+See open items in PROJECT_PROGRESS.md: assertion causes, slow 300 cm CPU run, untested TIMEOUT path, GPIO write posting, unverified HC-SR04 constants, Pygame under WSLg.
 
 ## Exact next action
-Stage 1 Step 2 verification (ls -R of the project), then Stage 1 Step 3.
+Stage 5 Step 1: decide the motor pin map (bits 2-7) and write a standalone H-bridge/motor VHDL model with its own small testbench, like hcsr04.
+Reminder: this chat was ended by length, so confirm that all four files saved before relying on them.
