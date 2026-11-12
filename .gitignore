@@ -1,3 +1,8 @@
 microwatt/
 __pycache__/
 *.pyc
+firmware/*/*.o
+firmware/*/*.elf
+firmware/*/*.bin
+firmware/*/*.hex
+simulation/
