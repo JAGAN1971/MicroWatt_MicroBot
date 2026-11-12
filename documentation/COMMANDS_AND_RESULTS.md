@@ -518,3 +518,9 @@ Console = stderr, VHDL trace = stdout (GPIO_OUT changes logged by gpio_report in
 Git commits: 68ae59d, 6401e53, 2b43666, bb0d46a, d344efd, b68615a.
 Firmware folders: gpio_test, tb_test, tb_cal, sensor_test (sources tracked; binaries ignored).
 Pitfall: long heredoc pastes were corrupted twice; paste one block at a time and check with wc -l and tail.
+
+## Stage 5, Step 4: dc_motor standalone test (testbench/dc_motor_tb.vhdl)
+
+Results: 2 ms fwd speed=380; 6 ms fwd 1000; 10 ms rev -980; 50 ms rev -1000; 60 ms stop 0. DONE.
+VERIFIED: ramp 20 units/100 us, saturates at +/-1000, returns to 0. Off-by-one-step vs predictions explained by report and sample coinciding.
+Not tested: PWM averaging/aliasing with firmware.
