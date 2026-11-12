@@ -4,6 +4,7 @@ use ieee.std_logic_1164.all;
 library work;
 
 entity robot_tb is
+    generic (DISTANCE : integer := 100);
 end robot_tb;
 
 architecture behave of robot_tb is
@@ -14,7 +15,7 @@ architecture behave of robot_tb is
     signal gpio_dir : std_ulogic_vector(31 downto 0);
     signal gpio_in  : std_ulogic_vector(31 downto 0);
     signal echo_s : std_ulogic;
-    signal distance_cm : integer := 100;
+    signal distance_cm : integer := DISTANCE;
 begin
 
     soc0: entity work.soc

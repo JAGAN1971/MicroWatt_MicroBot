@@ -487,3 +487,19 @@ Run: robot_tb --stop-time=20ms, exit 1 (normal end). GPIO_OUT bit0 high @14925 n
 Console: echo ticks = 0x8d99e (579998), distance cm = 0x63 (99). Expected 580000/100.
 Conclusion: sensor chain verified to ~0.002%. Firmware must ROUND to nearest cm, not truncate.
 Not yet tested: other distances, >400 cm (38 ms echo), <=0 (no echo / timeout).
+
+## Stage 4, Step 11: configurable distance (generic DISTANCE)
+
+robot_tb.vhdl: entity generic (DISTANCE : integer := 100); signal distance_cm : integer := DISTANCE.
+Rebuilt: ghdl exit 0. Run: robot_tb -gDISTANCE=10 --stop-time=20ms with sensor_test.bin.
+Console: echo ticks = 0xe291 (58001), distance cm = 0xa (10). Exit 1 (normal end).
+VERIFIED: -gDISTANCE override works. Measurement error is a few ticks either way (100 cm gave 579998, 10 cm gave 58001); rounding still recommended.
+Not yet tested: 30 cm, 300 cm, 450 (38 ms echo), 0 (no echo).
+
+## Stage 4, Step 12: more distances
+
+Full CPU (sensor_test, -gDISTANCE): 30 cm -> echo ticks 0x2a7b5 (174005), 30 cm, exit 1. 300 cm run exceeded 6 min, interrupted, no result (cause unknown).
+Standalone testbench/hcsr04_tb.vhdl (no CPU): echo widths 10 cm=580 us, 30=1.74 ms, 300=17.4 ms, 450=38 ms; 0 and -5 produce no echo. All match model spec. VERIFIED.
+First version of hcsr04_tb measured wrongly (sampled 1 ms after trigger); fixed with rising-edge timestamp.
+Not tested: firmware TIMEOUT path on CPU; CPU runs at >=300 cm.
+STAGE 4 COMPLETE (with those two items open).
