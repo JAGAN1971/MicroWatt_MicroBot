@@ -12,7 +12,9 @@ architecture behave of robot_tb is
 
     signal gpio_out : std_ulogic_vector(31 downto 0);
     signal gpio_dir : std_ulogic_vector(31 downto 0);
-    signal gpio_in  : std_ulogic_vector(31 downto 0) := (others => '0');
+    signal gpio_in  : std_ulogic_vector(31 downto 0);
+    signal echo_s : std_ulogic;
+    signal distance_cm : integer := 100;
 begin
 
     soc0: entity work.soc
@@ -54,5 +56,16 @@ begin
     begin
         report "GPIO_OUT changed to " & to_hstring(gpio_out) & " at " & time'image(now);
     end process;
+
+
+    -- Ultrasonic sensor: TRIG = gpio_out(0), ECHO -> gpio_in(1)
+    gpio_in <= (31 downto 2 => '0') & echo_s & '0';
+
+    sensor0: entity work.hcsr04
+        port map (
+            trig => gpio_out(0),
+            echo => echo_s,
+            distance_cm => distance_cm
+        );
 
 end;

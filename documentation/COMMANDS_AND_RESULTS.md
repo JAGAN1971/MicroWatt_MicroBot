@@ -455,3 +455,35 @@ Added to testbench/robot_tb.vhdl: process gpio_report(gpio_out) with report "GPI
 Rebuilt robot_tb: ghdl exit 0 (to_hstring works). Stage 3 commit confirmed: 6401e53.
 Run with gpio_test.bin: GPIO_OUT log: XXXXXXXX @0 fs; 00000000 @15 ns; 000000A5 @25185 ns; 000000A0 @36455 ns; 000000E2 @50725 ns.
 Not verified: mftb tick rate (needs mftb reads around pin writes).
+
+## Stage 4, Step 5b: git cleanup
+
+Commit 2b43666 accidentally tracked build products. Appended ignore rules (firmware/*/*.o, *.elf, *.bin, *.hex, simulation/) and ran git rm --cached on the gpio_test and tb_test build files.
+Verified: commit bb0d46a. git ls-files firmware lists only Makefile, head.S, powerpc.lds and .c for gpio_test and tb_test. git status clean.
+Git history: bb0d46a, 2b43666, 6401e53, 68ae59d.
+
+## Stage 4, Steps 6-7: mftb tick-rate calibration (firmware/tb_cal)
+
+tb_cal.c (54 lines): mftb a; DATA_SET bit0; mftb b; 2000-iter volatile loop; mftb c; DATA_CLR bit0; mftb d. Built clean, tb_cal.bin 5744 bytes.
+Run: robot_tb --stop-time=2ms, exit code 1 (normal end of test).
+GPIO_OUT log: XXXXXXXX @0; 00000000 @15 ns; 00000001 @12565 ns; 00000000 @233075 ns.
+Console: a=0x4d3 b=0x4dd c=0x5af0 d=0x5b00 c-b=0x5613 (22035).
+Result: 220510 ns / ~22035-22061 ticks = ~10.0 ns per tick. VERIFIED: mftb = 1 tick per 10 ns clock (100 MHz), +/-0.2%.
+Consequence: 58 us/cm = 5800 ticks/cm.
+Observation: GPIO writes are posted (pin changes after the following mftb read); not investigated.
+
+## Stage 4, Step 8: hcsr04.vhdl
+
+Created robot_peripherals/ultrasonic_sensor/hcsr04.vhdl (37 lines). Ports: trig (in), echo (out), distance_cm (integer in).
+Behaviour: trig pulse >= 10 us -> 200 us delay -> echo high for distance_cm*58 us; >400 cm -> 38 ms echo; <=0 -> no echo.
+Constants (10 us, 200 us, 400 cm, 38 ms) from memory of datasheets, NOT verified.
+Verified: ghdl -a --std=08 exit 0. Behaviour not yet simulated.
+
+## Stage 4, Steps 9-10: sensor wired into robot_tb and tested (firmware/sensor_test)
+
+robot_tb.vhdl: added signals echo_s, distance_cm (default 100); gpio_in <= (31 downto 2 => '0') & echo_s & '0'; sensor0: entity work.hcsr04 (trig=>gpio_out(0), echo=>echo_s). Rebuilt with hcsr04.vhdl in file list before robot_tb.vhdl: ghdl exit 0, robot_tb 6900800 bytes.
+sensor_test.c: TRIG pulse 15 us via mftb wait (100 ticks/us), poll DATA_IN bit1, measure echo with mftb, print ticks and cm.
+Run: robot_tb --stop-time=20ms, exit 1 (normal end). GPIO_OUT bit0 high @14925 ns, low @30205 ns.
+Console: echo ticks = 0x8d99e (579998), distance cm = 0x63 (99). Expected 580000/100.
+Conclusion: sensor chain verified to ~0.002%. Firmware must ROUND to nearest cm, not truncate.
+Not yet tested: other distances, >400 cm (38 ms echo), <=0 (no echo / timeout).
