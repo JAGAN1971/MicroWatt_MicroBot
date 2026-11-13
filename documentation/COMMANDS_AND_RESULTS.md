@@ -524,3 +524,19 @@ Pitfall: long heredoc pastes were corrupted twice; paste one block at a time and
 Results: 2 ms fwd speed=380; 6 ms fwd 1000; 10 ms rev -980; 50 ms rev -1000; 60 ms stop 0. DONE.
 VERIFIED: ramp 20 units/100 us, saturates at +/-1000, returns to 0. Off-by-one-step vs predictions explained by report and sample coinciding.
 Not tested: PWM averaging/aliasing with firmware.
+
+## Stage 5, Step 5: motors wired into robot_tb
+
+robot_tb.vhdl: added drive_l/drive_r/speed_l/speed_r; hb_l/hb_r (hbridge), mot_l/mot_r (dc_motor); speed_report process logs "SPEED L=.. R=..".
+Pins: L in1=gpio_out(2), in2=(3), en=(6); R in1=(4), in2=(5), en=(7).
+Build: ghdl exit 0 with hbridge.vhdl and dc_motor.vhdl added before robot_tb.vhdl; robot_tb 6917472 bytes. Commit 8c061e2 (dc_motor).
+hb_r line (76) not directly seen in grep; build succeeded.
+
+## Stage 5, Step 6: motor_test on CPU (firmware/motor_test, waits shortened to 1 ms)
+
+Earlier 60 ms run x2 exceeded 7 min and was interrupted (no result).
+Run: robot_tb --stop-time=6ms, trace>motor_trace.log, console>motor_console.log. real 3m44.6s.
+Console: MOTOR TEST START / both forward / left reverse / stop / MOTOR TEST DONE.
+SPEED (sampled): 0@0; L20 R20@100us; L180 R180@900us; L20 R380@1.9ms; L0 R220@2.9ms.
+VERIFIED: pin map (bits2-7), hbridge, dc_motor work from CPU firmware.
+PERFORMANCE: ~37 s real per 1 ms simulated (trace suspected cause, unverified). Long scenarios impractical until trace cost is reduced.

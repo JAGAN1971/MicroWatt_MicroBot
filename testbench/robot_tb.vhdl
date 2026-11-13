@@ -15,6 +15,7 @@ architecture behave of robot_tb is
     signal gpio_dir : std_ulogic_vector(31 downto 0);
     signal gpio_in  : std_ulogic_vector(31 downto 0);
     signal echo_s : std_ulogic;
+    signal drive_l, drive_r, speed_l, speed_r : integer := 0;
     signal distance_cm : integer := DISTANCE;
 begin
 
@@ -68,5 +69,17 @@ begin
             echo => echo_s,
             distance_cm => distance_cm
         );
+
+
+    -- Motors: L in1=gpio_out(2) in2=(3) en=(6); R in1=(4) in2=(5) en=(7)
+    hb_l: entity work.hbridge port map (in1 => gpio_out(2), in2 => gpio_out(3), en => gpio_out(6), drive => drive_l);
+    hb_r: entity work.hbridge port map (in1 => gpio_out(4), in2 => gpio_out(5), en => gpio_out(7), drive => drive_r);
+    mot_l: entity work.dc_motor port map (drive => drive_l, speed => speed_l);
+    mot_r: entity work.dc_motor port map (drive => drive_r, speed => speed_r);
+
+    speed_report: process(speed_l, speed_r)
+    begin
+        report "SPEED L=" & integer'image(speed_l) & " R=" & integer'image(speed_r) & " at " & time'image(now);
+    end process;
 
 end;
