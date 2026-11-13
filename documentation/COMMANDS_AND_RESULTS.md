@@ -540,3 +540,11 @@ Console: MOTOR TEST START / both forward / left reverse / stop / MOTOR TEST DONE
 SPEED (sampled): 0@0; L20 R20@100us; L180 R180@900us; L20 R380@1.9ms; L0 R220@2.9ms.
 VERIFIED: pin map (bits2-7), hbridge, dc_motor work from CPU firmware.
 PERFORMANCE: ~37 s real per 1 ms simulated (trace suspected cause, unverified). Long scenarios impractical until trace cost is reduced.
+
+## Stage 5, Step 7: simulation speed investigation
+
+report statements: execute1 23, icache 23, dcache 23, register_file 6, control 4, decode1 1, decode2 1. DISABLE_FLATTEN_CORE and LOG_LENGTH are not trace switches.
+robot_tb --help (lines 30-80): no option to filter report notes. --assert-level only sets stop severity.
+Timing: 1 ms sim with stdout/stderr to /dev/null = 1m02s real (earlier 6 ms with files = 3m45s). Output writing is NOT clearly the bottleneck.
+Conclusion: ~40-60 s real per simulated ms. Options: time-scale the sensor/world; test removing report lines in a scratch copy of the core; neither tested yet.
+Git: 8c7ee67, tree clean.
