@@ -612,3 +612,11 @@ robot_tb.vhdl: signals x_mm,y_mm,theta; model0 (robot_model, SCALE); pose_log pr
 t_us = sim_ns * SCALE / 1000. Run: robot_tb -gSCALE=100 --stop-time=3ms with motor_s100.bin, real 11.7 s, 203 POSE lines.
 VERIFIED: motor speeds from CPU firmware drive the pose model; x grows forward, th grows when left reverses.
 Extract log: grep -a POSE trace | sed 's/.*note): //'
+
+## Stage 6, Step 4: robot firmware (firmware/robot/robot.c, 106 lines)
+
+First link failed: .bss overlapped .eh_frame (text grew past 0x1800). Fix in firmware/robot only: CFLAGS += -fno-asynchronous-unwind-tables -fno-unwind-tables; powerpc.lds .data moved 0x1800 -> 0x3000. robot.bin 5908 bytes.
+Logic: trigger 15 ticks, echo timeout 1000 ticks rise / 25000 ticks width, cm=(ticks+29)/58; invalid->stop; >30 forward; 16-30 slow (enable alternate passes); <=15 spin left; 6 passes then motors off.
+Run: robot_tb -gSCALE=100 -gDISTANCE=N --stop-time=2ms. VERIFIED: 50 -> FORWARD x6; 20 -> SLOW off/on alternating; 10 -> TURN x6; 0 -> d=-1 STOP (invalid) x6.
+Not tested: 15/16/30/31 cm boundaries, motor speeds/pose for these runs, PWM averaging.
+Next: Step 5 distance from pose and wall in VHDL.
