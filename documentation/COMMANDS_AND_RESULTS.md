@@ -750,3 +750,8 @@ Possible improvements (untested): shorter duty period in firmware, or slower mot
 ## Stage 9, Step 3: start-up assertions (verified)
 core_debug.vhdl:375 = assert not is_X(addr) in select_dword; dcache.vhdl:976 area = assert not is_X(r1.store_index/row/way) during reload.
 Count over 1 ms (-gSCALE=100 -gDISTANCE=31): line 375 at 5, 15, 25 ns; line 976 at 575 ns; nothing later. Start-up artefacts (undefined signals before reset settles); not traced further.
+
+## Stage 10, Step 1: final named run
+robot_tb -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gWALL_MM=600 --stop-time=4ms, real 4m09s. Files (write-protected): simulation/final_trace.log, final_console.log, final_pose.txt (4000 POSE lines).
+Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN, d=23 SLOW off, d=400 FORWARD (same as earlier run).
+Replay: cd visualization && python3 viewer.py ../simulation/final_pose.txt
