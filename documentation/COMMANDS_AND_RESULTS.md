@@ -703,3 +703,9 @@ Not seen: robot driving away after the final FORWARD (run ended). All speed/turn
 simulation/run1_trace.log (2318530 lines), run1_console.log (7 lines), run1_pose.txt (4000 POSE lines, t_us 100..400000).
 Last POSE: t_us=400000 x=2532 y=95172 th=1602 L=1000 R=1000 d=400. VERIFIED: robot drives away along +y after the turn.
 simulation/ is git-ignored; files live on disk only. Exit code of this run not recorded.
+
+## Stage 8, Steps 1-2: Pygame and viewer
+
+window_test.py: pygame driver x11 under WSLg, "window test done".
+visualization/viewer.py (56 lines): reads simulation/run1_pose.txt, draws robot, wall at x=600 mm, trail and panel (display only; no control logic). py_compile 0; prints "loaded 4000 pose lines"; exits normally.
+Not confirmed: what the window looked like (user has not described it). Replay 20 log lines per frame at 60 fps (~3.5 s).
