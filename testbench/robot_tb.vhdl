@@ -86,7 +86,7 @@ begin
 
 
     -- Virtual robot pose + trace log for the visualiser
-    model0: entity work.robot_model generic map (SCALE => SCALE, GAIN => GAIN)
+    model0: entity work.robot_model generic map (SCALE => SCALE, GAIN => GAIN, WALL_MM => WALL_MM)
         port map (speed_l => speed_l, speed_r => speed_r, x_mm => x_mm, y_mm => y_mm, theta => theta);
 
     pose_log: process

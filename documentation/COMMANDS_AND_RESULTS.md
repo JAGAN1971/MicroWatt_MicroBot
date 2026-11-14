@@ -657,3 +657,19 @@ Rebuilt with GAIN generic: ghdl exit 0. Run: robot_tb -gSCALE=100 -gGAIN=100 -gW
 Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN, then alternating d=400 FORWARD / d=1 TURN.
 POSE: x 22 -> 4905 (tenths mm), d 60,58,53,47,41,35,29,23,17,11 at 2 ms steps. Closed loop and all three policy zones VERIFIED on CPU.
 PROBLEM (suspected, unverified): GAIN also scales turn rate, so heading flips past 90 deg each pass; wall_proc clamps give 400/1. Proposed fix: apply GAIN to forward velocity only.
+
+## Stage 6, Step 5g: GAIN on forward speed only
+
+robot_model.vhdl: VMAX back to 300.0; v := (vl + vr) / 2.0 * real(GAIN); w unchanged (physical turn rate).
+Regression at GAIN=1: robot_model_tb gives x=3000 y=0 h=0; x=3000 y=0 h=900; x=3000 y=3000 h=900. PASSED.
+Earlier wall run (GAIN scaled turn too): robot drove through the wall (x=6255 > 6000), heading flipped, d=400/1 alternation.
+Not tested: GAIN=100 on CPU after this fix; wall stop (next).
+
+## Stage 6, Step 5h: wall stop (robot_model WALL_MM, GAIN on forward speed only)
+
+robot_model.vhdl: generic WALL_MM; after x update: if WALL_MM>0 and x > WALL_MM-50 then x := WALL_MM-50. robot_tb model0 maps WALL_MM (first sed missed because the line had "GAIN => GAIN" with a space; fixed with line-numbered sed).
+Run: robot_tb -gSCALE=100 -gGAIN=100 -gWALL_MM=600 --stop-time=2ms, real 2m04s, ghdl exit 0.
+Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN (no 400/1 flip-flop).
+POSE: x stops at 5500 (tenths mm) from 27 us; d 23,20,17,14,11,8,6 then 5; L ramps 900 -> -1000 with R=1000; th rises slowly (57 milli-rad at 39 us).
+VERIFIED: closed loop, all three zones, wall stop, physical turn rate.
+Not shown: robot clearing the wall and resuming FORWARD (needs longer run).
