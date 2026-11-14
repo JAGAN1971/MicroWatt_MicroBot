@@ -77,7 +77,8 @@ int main(void)
         puts("\nROBOT START\n");
         writel(0xFD, GPIO_BASE + GPIO_REG_DIR);
 
-        for (int i = 0; i < 6; i++) {
+        const char *last = 0;
+        for (int i = 0; i < 400; i++) {
                 int d = measure_cm();
                 const char *act;
                 if (d < 0) {
@@ -93,11 +94,14 @@ int main(void)
                         act = "TURN";
                         motors(SPIN);
                 }
+                if (act != last) {
                 puts("d=");
                 put_num(d);
                 puts(" ");
                 puts(act);
                 puts("\n");
+                last = act;
+                }
                 wait_ticks(2000);
         }
         motors(0);

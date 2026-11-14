@@ -643,3 +643,17 @@ Firmware robot.c: trigger 15 ticks, echo timeouts 1000/25000 ticks, cm=(ticks+29
 
 Pitfalls seen: long heredoc pastes truncated twice; the Step 9 hcsr04 edit never saved (check with grep); sed patterns that guess text often miss (check with grep before building); git submodule for microwatt was added (clone with --recurse-submodules).
 Git commits known: 68ae59d, 6401e53, 2b43666, bb0d46a, d344efd, b68615a, c1e0fbc, 169252a, 8c061e2, 8c7ee67, ad039aa, a9d41ea, 2b343e6, c89813e (later ones unconfirmed).
+
+## Stage 6, Step 5c: first wall run (robot.c 400 passes, print on change)
+
+robot_tb -gSCALE=100 -gWALL_MM=600 --stop-time=6ms: real 5m22s, ended by stop time (no ROBOT DONE). 6000 POSE lines.
+Closed loop VERIFIED: d=60 FORWARD, motors to 1000, x grew to 157 (tenths mm), d fell 60->58.
+Robot moved only ~16 mm in 600 robot-ms (300 mm/s physical speed); wall 600 mm unreachable. Cost ~54 s real per simulated ms.
+Plan: add GAIN generic (velocity multiplier) to robot_model/robot_tb; document that speed is exaggerated.
+
+## Stage 6, Step 5e: wall run with GAIN=100
+
+Rebuilt with GAIN generic: ghdl exit 0. Run: robot_tb -gSCALE=100 -gGAIN=100 -gWALL_MM=600 --stop-time=2ms, real 1m55s.
+Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN, then alternating d=400 FORWARD / d=1 TURN.
+POSE: x 22 -> 4905 (tenths mm), d 60,58,53,47,41,35,29,23,17,11 at 2 ms steps. Closed loop and all three policy zones VERIFIED on CPU.
+PROBLEM (suspected, unverified): GAIN also scales turn rate, so heading flips past 90 deg each pass; wall_proc clamps give 400/1. Proposed fix: apply GAIN to forward velocity only.

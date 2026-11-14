@@ -3,7 +3,7 @@ library ieee;
 use ieee.math_real.all;
 
 entity robot_model is
-    generic (SCALE : positive := 1);
+    generic (SCALE : positive := 1; GAIN : positive := 1);
     port (
         speed_l : in  integer;   -- -1000..1000
         speed_r : in  integer;
@@ -14,7 +14,7 @@ entity robot_model is
 end entity robot_model;
 
 architecture behave of robot_model is
-    constant VMAX  : real := 300.0;   -- mm/s at speed 1000
+    constant VMAX  : real := 300.0 * real(GAIN);   -- mm/s at speed 1000
     constant WHEEL : real := 100.0;   -- mm between wheels
     constant DT    : real := 0.0001;  -- robot seconds per step
 begin
