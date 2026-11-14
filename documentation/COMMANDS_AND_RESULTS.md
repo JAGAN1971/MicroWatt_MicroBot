@@ -697,3 +697,9 @@ Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN, d=23 SLOW off, d=400 FORWARD.
 POSE: x holds 5500, y 73, th 18 -> 1539 milli-rad (~88 deg), d 5 -> 46 -> 400 as heading turns away; motors ease off at ~54 us.
 VERIFIED: approach, slow, stop at wall, turn, clear, resume FORWARD decision, all by CPU firmware.
 Not seen: robot driving away after the final FORWARD (run ended). All speed/turn/time accelerated (GAIN 100, TURN_GAIN 10, SCALE 100).
+
+## Stage 7, Step 1: saved run1 (robot_tb -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gWALL_MM=600 --stop-time=4ms, robot.bin)
+
+simulation/run1_trace.log (2318530 lines), run1_console.log (7 lines), run1_pose.txt (4000 POSE lines, t_us 100..400000).
+Last POSE: t_us=400000 x=2532 y=95172 th=1602 L=1000 R=1000 d=400. VERIFIED: robot drives away along +y after the turn.
+simulation/ is git-ignored; files live on disk only. Exit code of this run not recorded.
