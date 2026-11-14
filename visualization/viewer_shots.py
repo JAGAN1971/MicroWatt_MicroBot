@@ -49,8 +49,8 @@ while running:
     for k, s in enumerate(lines):
         screen.blit(font.render(s, True, (230, 230, 230)), (10, 10 + 20 * k))
     pygame.display.flip()
-    if i in (1000, 2700, 3500, 3996):
-        pygame.image.save(screen, f"../simulation/shot_{i}.png")
+    if i in (100, 260, 400, 540):
+        pygame.image.save(screen, f"../simulation/approach_{i}.png")
     clock.tick(60)
     if i >= len(rows) - 1:
         pygame.time.wait(1500)

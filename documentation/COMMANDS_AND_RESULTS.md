@@ -724,3 +724,18 @@ Image content NOT yet checked by assistant; awaiting user upload/description.
 
 Saved at log indices 1000, 2700, 3500, 3996: simulation/shot_1000.png (12602 B), shot_2700.png (13305), shot_3500.png (13388), shot_3996.png (13670). py_compile 0.
 Image content NOT yet checked by assistant; awaiting user upload/description.
+
+## Stage 8, Step 4 result: screenshots viewed
+shot_1000/2700/3500/3996 panels: t=100.1/270.1/350.1/399.7 ms; x=534/375/300/253 mm; y=525/5622/8021/9508 mm; heading 92 deg; L=R=1000; d=400.
+Final frame matches log (x 253, y ~9517, heading 92). Viewer rendering VERIFIED. Indices chosen were after the turn (line N = N*100 robot us); approach/turn frames need indices ~100-540.
+
+## Stage 8, Step 4b: run1_pose.txt was regenerated
+run1_pose.txt now 3500 lines (15:52 today); run1_trace.log 193 MB. Original 4000-line run overwritten. Lines 100/260/400/540 identical to the verified run (x=706 d=53; x=5473 d=6; x=5500 th=627; th=1467 d=46), so approach/turn frames are valid. Copy kept as run1b_pose_3500.txt. Lesson: name each run's logs uniquely.
+
+## Stage 8, Step 4c: what the regenerated run was
+run1_pose.txt (3500 lines) last line: t_us=350000 x=3000 y=80179 th=1602 L=R=1000 d=400. wall_console.log: same five decisions (FORWARD, SLOW on, TURN, SLOW off, FORWARD). Likely the same scenario stopped at 3.5 ms (command not seen). Early lines match the 4 ms run; drive-away behaviour confirmed again.
+
+## Stage 8 complete: viewer frames checked
+approach_100/260/400/540 panels: t=10.1/26.1/40.1/54.1 ms; x=74/550/550/550 mm; heading 0/0/36/84 deg; L,R=1000,1000 / 680,1000 / -1000,1000 / -920,920; d=53/5/6/48. All match log lines (viewer picks nearest row, step 4).
+Shown: approach, stop at wall (x=550), pivot, clear, drive away (shot_* frames: heading 92, d=400, y up to 9508 mm).
+STAGE 8 VERIFIED. Viewer is display only. Copies in Desktop/microbot_shots.
