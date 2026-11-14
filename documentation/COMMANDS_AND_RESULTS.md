@@ -719,3 +719,8 @@ Window appearance NOT yet confirmed by user. Expected final panel: x~253 mm, y~9
 
 Saved at log indices 1000, 2700, 3500, 3996: simulation/shot_1000.png (12602 B), shot_2700.png (13305), shot_3500.png (13388), shot_3996.png (13670). py_compile 0.
 Image content NOT yet checked by assistant; awaiting user upload/description.
+
+## Stage 8, Step 4: screenshots (visualization/viewer_shots.py, copy of viewer.py with image save after flip)
+
+Saved at log indices 1000, 2700, 3500, 3996: simulation/shot_1000.png (12602 B), shot_2700.png (13305), shot_3500.png (13388), shot_3996.png (13670). py_compile 0.
+Image content NOT yet checked by assistant; awaiting user upload/description.
