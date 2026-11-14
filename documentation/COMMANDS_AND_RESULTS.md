@@ -583,3 +583,18 @@ firmware/sensor_s100: copy of sensor_test with wait_ticks(15) (150 ns trigger) a
 Run: robot_tb -gSCALE=100 -gDISTANCE=N --stop-time=3ms.
 VERIFIED: 10 cm -> 587 ticks, 10 cm; 30 cm -> 1742 ticks, 30 cm. Real time ~5 s per run (vs 3m45s for 6 ms at scale 1).
 Timing is NOT physical at SCALE=100; document in final report. Not tested: motors at SCALE=100, firmware timeout path.
+
+## Stage 5, Step 14: motor test at SCALE=100 (firmware/motor_s100, waits 30 us)
+
+Run: robot_tb -gSCALE=100 --stop-time=3ms, real 8.0 s. Console: all 5 lines.
+SPEED (first 40 lines): both ramp +20 per 1 us from 23 us; L=R=760 at 60 us; at 61 us L=740 R=780 (reversal begins).
+Prediction of ~600 at phase end was wrong (start-up delay ~23 us plus puts time). Not an error.
+Not yet seen: left crossing zero, stop phase. Commit of Step 13 output not confirmed.
+
+## Stage 5, Step 15: reverse test at SCALE=100 (motor_s100, reverse wait 100 us)
+
+Run: robot_tb -gSCALE=100 --stop-time=3ms, real 11.5 s. Console: all 5 lines.
+SPEED: L 700 -> 100 @91us -> -100 @101us -> -900 @141us; R=1000 saturated; stop phase both ramp toward 0 (L -300, R 300 @198us). min L speed = -1000.
+VERIFIED: forward, reverse through zero, independent left/right, stop, all driven by CPU firmware via GPIO bits 2-7 at SCALE=100.
+Not seen: final settle to 0. Not tested: PWM aliasing, firmware TIMEOUT path.
+STAGE 5 COMPLETE. Git: a9d41ea; motor_s100 and docs uncommitted until next commit.
