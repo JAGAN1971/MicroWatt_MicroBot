@@ -742,3 +742,7 @@ STAGE 8 VERIFIED. Viewer is display only. Copies in Desktop/microbot_shots.
 
 ## Stage 9, Step 1: boundary tests (robot.bin, -gSCALE=100 -gDISTANCE=N --stop-time=1ms)
 15 -> d=15 TURN; 16 -> SLOW off/on/off; 30 -> SLOW off/on/off; 31 -> d=31 FORWARD. VERIFIED. Measured distances exact; print-on-change explains single lines.
+
+## Stage 9, Step 2: slow-mode averaging (robot.bin, -gSCALE=100 -gDISTANCE=20 --stop-time=2ms)
+SPEED (every 15th line): L=R sawtooth 20,280,580,880,620,320,20,... period ~91 us sim. Not averaged: swings ~0..900 (mean ~half speed). Cause: one firmware pass (~45 us) is long vs ramp 20 units/us. Characterised, not changed.
+Possible improvements (untested): shorter duty period in firmware, or slower motor ramp.
