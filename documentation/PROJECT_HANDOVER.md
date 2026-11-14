@@ -1,24 +1,25 @@
-# PROJECT HANDOVER (state at commit b68615a)
+# PROJECT HANDOVER (Stage 6, Step 5 in progress)
 
 ## How to continue
-Read PROJECT_MASTER.md, PROJECT_PROGRESS.md and COMMANDS_AND_RESULTS.md (consolidated reference at the end). Verify the environment with ls and git log. Do not repeat completed work. Give one small step at a time, explain it, wait for real output, never mark unverified work complete.
+Read PROJECT_MASTER.md, PROJECT_PROGRESS.md and the CONSOLIDATED REFERENCE at the end of COMMANDS_AND_RESULTS.md. Check the real state with ls, git log and git status. Do not repeat completed work. One small step at a time, wait for real output, never mark unverified work complete.
 
 ## Status
-Stages 1-4 complete. Stage 5 (motor driver and motors) not started.
+Stages 1-5 complete. Stage 6 Steps 1-4 complete. Step 5 (wall and closed loop) started, unverified.
+
+## Step 5 design (issued, not confirmed applied)
+- robot_tb.vhdl: generic WALL_MM : integer := 0 (0 = no wall); add "use ieee.math_real.all;"; process wall_proc waits 100 us/SCALE then, if WALL_MM > 0, sets distance_cm <= (WALL_MM - x_mm)/10/cos(theta) clamped 1..400 (400 if cos < 0.05).
+- Caution: distance_cm is a signal initialised from DISTANCE and driven by wall_proc, so check for multiple-driver issues when compiling.
+- robot.c: loop 400 passes, print only when action changes. Then run with -gSCALE=100 -gWALL_MM=600 and read POSE lines: the robot should drive forward, slow, then turn near the wall.
+- Known unit trap: POSE x/y are tenths of mm, th is milli-rad.
 
 ## Key verified facts
-- MicroWatt (f341bed) simulates with GHDL; core_tb and our robot_tb both work.
-- GPIO exists but is off by default (HAS_GPIO=false); enabled in testbench/robot_tb.vhdl. 32-bit readl/writel OK. 2-FF input synchroniser.
-- Clock 100 MHz; mftb counts one tick per 10 ns.
-- Sensor: TRIG=gpio_out(0), ECHO->gpio_in(1), model robot_peripherals/ultrasonic_sensor/hcsr04.vhdl (ports trig, echo, distance_cm integer). robot_tb has generic DISTANCE (default 100) set with -gDISTANCE=N.
-- Firmware must call console_init(); no printf; include order stdint, stdbool, console.h, io.h, microwatt_soc.h. Round distance to nearest cm.
-
-## Important files
-testbench/robot_tb.vhdl, testbench/hcsr04_tb.vhdl, robot_peripherals/ultrasonic_sensor/hcsr04.vhdl, firmware/{gpio_test,tb_test,tb_cal,sensor_test}/, documentation/*.md.
+- GPIO 32-bit readl/writel work; DIR 1=output; 2-flop input synchroniser.
+- Distance measured at SCALE 100 within a few ticks (rounded with +29).
+- Echo of 0 distance gives no echo, so the firmware prints d=-1 STOP (invalid) (timeout path now verified).
 
 ## Unresolved
-See open items in PROJECT_PROGRESS.md: assertion causes, slow 300 cm CPU run, untested TIMEOUT path, GPIO write posting, unverified HC-SR04 constants, Pygame under WSLg.
+See open items in PROJECT_PROGRESS.md.
 
 ## Exact next action
-Stage 5 Step 1: decide the motor pin map (bits 2-7) and write a standalone H-bridge/motor VHDL model with its own small testbench, like hcsr04.
-Reminder: this chat was ended by length, so confirm that all four files saved before relying on them.
+Run the checks listed under "Exact Next Action" in PROJECT_PROGRESS.md, then finish Step 5.
+Later: Stage 7 full simulation run and log, Stage 8 Python/Pygame viewer reading POSE lines, Stage 9 verification, Stage 10 documentation (state that time is scaled).

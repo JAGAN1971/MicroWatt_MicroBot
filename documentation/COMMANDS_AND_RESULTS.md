@@ -620,3 +620,26 @@ Logic: trigger 15 ticks, echo timeout 1000 ticks rise / 25000 ticks width, cm=(t
 Run: robot_tb -gSCALE=100 -gDISTANCE=N --stop-time=2ms. VERIFIED: 50 -> FORWARD x6; 20 -> SLOW off/on alternating; 10 -> TURN x6; 0 -> d=-1 STOP (invalid) x6.
 Not tested: 15/16/30/31 cm boundaries, motor speeds/pose for these runs, PWM averaging.
 Next: Step 5 distance from pose and wall in VHDL.
+
+## CONSOLIDATED REFERENCE (Stage 6 Step 4 verified; Step 5 in progress)
+
+Environment: Ubuntu 22.04.5 WSL2 x86_64; git 2.34.1, Python 3.10.12, GHDL 7.0.0-dev (LLVM 14), GTKWave 3.3.104, make 4.3, powerpc64le-linux-gnu-gcc 11.4.0, pygame 2.6.1, cocotb 1.8.1.
+Memory map: SYSCON 0xc0000000, UART 0xc0002000, GPIO 0xc0007000 (DATA_OUT 0x00, DATA_IN 0x04, DIR 0x08, DATA_SET 0x10, DATA_CLR 0x14). Clock 100 MHz; mftb 1 tick = 10 ns.
+Console = stderr, VHDL trace = stdout. Exit code 1 with "end of test" = firmware returned from main normally. Exit 0 from --stop-time = firmware did not finish.
+
+Build robot_tb (run in microwatt/), then mv robot_tb ../simulation/:
+ghdl -c --std=08 -Psim-unisim -Wl,sim_vhpi_c.o -Wl,sim_bram_helpers_c.o -Wl,sim_console_c.o -Wl,sim_jtag_socket_c.o decode_types.vhdl common.vhdl wishbone_types.vhdl fetch1.vhdl utils.vhdl plrufn.vhdl cache_ram.vhdl icache.vhdl predecode.vhdl decode1.vhdl helpers.vhdl insn_helpers.vhdl control.vhdl decode2.vhdl register_file.vhdl cr_file.vhdl crhelpers.vhdl ppc_fx_insns.vhdl rotator.vhdl logical.vhdl countbits.vhdl multiply.vhdl multiply-32s.vhdl divider.vhdl execute1.vhdl loadstore1.vhdl mmu.vhdl dcache.vhdl writeback.vhdl core_debug.vhdl core.vhdl fpu.vhdl pmu.vhdl bitsort.vhdl wishbone_arbiter.vhdl wishbone_bram_wrapper.vhdl sync_fifo.vhdl wishbone_debug_master.vhdl xics.vhdl syscon.vhdl gpio.vhdl soc.vhdl spi_rxtx.vhdl spi_flash_ctrl.vhdl git.vhdl sim_console.vhdl sim_pp_uart.vhdl sim_bram_helpers.vhdl sim_bram.vhdl sim_jtag_socket.vhdl sim_jtag.vhdl dmi_dtm_xilinx.vhdl sim_16550_uart.vhdl foreign_random.vhdl glibc_random.vhdl glibc_random_helpers.vhdl ../robot_peripherals/ultrasonic_sensor/hcsr04.vhdl ../robot_peripherals/motor_driver/hbridge.vhdl ../robot_peripherals/motor_models/dc_motor.vhdl ../robot_peripherals/robot_model/robot_model.vhdl ../testbench/robot_tb.vhdl -e robot_tb
+New VHDL files go before ../testbench/robot_tb.vhdl.
+
+Build firmware: cd firmware/<name>; make <name>.bin. New firmware folder: copy head.S, powerpc.lds, Makefile from an existing one and sed the name. If link fails with .bss/.eh_frame overlap, firmware/robot's fix is CFLAGS += -fno-asynchronous-unwind-tables -fno-unwind-tables and .data at 0x3000 in powerpc.lds.
+Run (from microwatt/): ln -sf ../firmware/<name>/<name>.bin main_ram.bin; ../simulation/robot_tb -gSCALE=100 -gDISTANCE=N --stop-time=T. main_ram.bin currently points to firmware/robot/robot.bin.
+Speed: about 40-60 s real per simulated ms at SCALE 1; SCALE 100 runs take 5-15 s for 2-3 ms. Removing the per-instruction report lines did NOT speed it up (tested in a scratch copy, deleted).
+
+Standalone tests (run with ghdl -a/-e --workdir=/tmp; rm -f /tmp/work-obj08.cf first): testbench/hcsr04_tb.vhdl, hcsr04_s100_tb.vhdl, hbridge_tb.vhdl, dc_motor_tb.vhdl, robot_model_tb.vhdl.
+
+Models: hcsr04 (generic SCALE; ports trig, echo, distance_cm), hbridge (in1,in2,en -> drive -1/0/+1), dc_motor (generic SCALE; speed ramps 20 units per 100 us/SCALE, -1000..1000), robot_model (generic SCALE; 300 mm/s at speed 1000, wheel base 100 mm; x_mm, y_mm, theta rad).
+POSE log line format: POSE t_us=<robot us> x=<tenths mm> y=<tenths mm> th=<milli-rad> L=<speed> R=<speed> d=<cm>. Extract: grep -a POSE trace | sed 's/.*note): //'. One line per 100 us/SCALE of sim time.
+Firmware robot.c: trigger 15 ticks, echo timeouts 1000/25000 ticks, cm=(ticks+29)/58 at SCALE 100, GPIO DIR 0xFD.
+
+Pitfalls seen: long heredoc pastes truncated twice; the Step 9 hcsr04 edit never saved (check with grep); sed patterns that guess text often miss (check with grep before building); git submodule for microwatt was added (clone with --recurse-submodules).
+Git commits known: 68ae59d, 6401e53, 2b43666, bb0d46a, d344efd, b68615a, c1e0fbc, 169252a, 8c061e2, 8c7ee67, ad039aa, a9d41ea, 2b343e6, c89813e (later ones unconfirmed).
