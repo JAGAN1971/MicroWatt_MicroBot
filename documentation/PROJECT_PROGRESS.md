@@ -1,32 +1,28 @@
 # PROJECT PROGRESS
 
 ## Current Position
-Stage 6 (Robot firmware), Step 5: closed loop with a wall. IN PROGRESS, NOT VERIFIED.
-The last two edits (firmware check, testbench edit adding WALL_MM and wall_proc) were issued but the user had not pasted their output. Check the real state of testbench/robot_tb.vhdl first.
+Stage 6 complete through Step 5h. Next: Step 6 (see the turn complete) then Stage 7.
 
 ## Completed (verified)
 - Stage 1: environment, folders, docs, Git.
 - Stage 2: MicroWatt cloned (f341bed), built, hello_world ran, VCD viewed in GTKWave.
-- Stage 3: robot_tb with HAS_GPIO builds; gpio_test firmware verified GPIO read/write with readl/writel.
-- Stage 4: mftb = 1 tick per 10 ns (5800 ticks/cm at SCALE 1); hcsr04.vhdl verified on CPU (10/30/100 cm) and standalone (10/30/300/450 cm, silent for 0 and -5).
-- Stage 5: hbridge.vhdl and dc_motor.vhdl verified standalone; motor_test and motor_s100 verified on CPU through GPIO bits 2-7 (forward, reverse through zero, stop). SCALE generic verified on hcsr04 (1 and 100), dc_motor (1 only standalone; 100 via CPU run).
-- Stage 6 Step 1: robot_model.vhdl verified standalone at SCALE 1 (forward 300 mm, 90 degree spin, then 300 mm sideways).
-- Stage 6 Steps 2-3: robot_model wired into robot_tb; POSE log verified (203 lines in 3 ms at SCALE 100).
-- Stage 6 Step 4: firmware/robot/robot.c on the CPU: 50 cm -> FORWARD, 20 cm -> SLOW alternating, 10 cm -> TURN, no echo -> d=-1 STOP (invalid).
+- Stage 3: robot_tb with HAS_GPIO; gpio_test verified GPIO read/write (readl/writel).
+- Stage 4: mftb 1 tick = 10 ns; hcsr04.vhdl verified on CPU (10/30/100 cm) and standalone (10/30/300/450 cm; silent for 0, -5); SCALE=1 and 100 verified.
+- Stage 5: hbridge, dc_motor verified standalone and from CPU (forward, reverse through zero -1000, stop) at SCALE 100.
+- Stage 6: robot_model verified standalone (300 mm, 90 deg spin, 300 mm). POSE log format verified. firmware/robot/robot.c verified on CPU: 50 cm FORWARD, 20 cm SLOW alternating, 10 cm TURN, no echo -> d=-1 STOP (invalid) (timeout path verified).
+- Stage 6 wall loop (robot.c, 400 passes, prints on action change), run -gSCALE=100 -gGAIN=100 -gWALL_MM=600 --stop-time=2ms (real 2m04s): console d=60 FORWARD, d=27 SLOW on, d=12 TURN. POSE: x rises to 5473, then holds at 5500 (wall stop); d falls 23..6 then 5; left motor ramps 900 -> -1000, right 1000; th rises slowly (57 milli-rad at 39 us). Earlier version (GAIN also scaling turn, no wall stop) drove through the wall and flip-flopped d=400/1.
 
 ## Git (partly unconfirmed)
-Confirmed: c89813e "Stage 6: robot pose model and standalone test". Commits after it ("Stage 6: pose log in robot_tb", "Stage 6: robot obstacle-avoidance firmware verified") were issued but their output was not seen. Run git log --oneline | head -5 and git status --short.
+Confirmed: 553b391 "Stage 6: GAIN, wall_proc, robot firmware 400 passes". The commit "Stage 6: wall stop and forward-only gain, closed loop verified" and this handover commit were issued; check git log.
 
 ## Open items (NOT verified)
-- Step 5 edits: whether WALL_MM generic, math_real use clause and wall_proc landed in robot_tb.vhdl; not compiled.
-- Firmware loop is only 6 passes; Step 5 needs ~400 passes and printing only on action change.
-- Boundaries 15/16/30/31 cm untested. PWM averaging in dc_motor (samples drive once per update) untested.
-- Assertions core_debug.vhdl:375 (5/15 ns) and dcache.vhdl:976 (575 ns): causes unknown; runs complete.
-- GPIO writes appear posted; not investigated. HC-SR04 constants (10 us trigger, 200 us delay, 400 cm, 38 ms) are from memory.
+- Robot clearing the wall and resuming FORWARD not yet seen (turn too slow for 2 ms run).
+- Boundaries 15/16/30/31 cm untested. Slow-mode averaging in dc_motor (samples drive once per update) untested.
+- Assertions core_debug.vhdl:375 (5/15 ns) and dcache.vhdl:976 (575 ns) unexplained; runs complete.
+- GPIO writes appear posted; not investigated. HC-SR04 constants (10 us, 200 us, 400 cm, 38 ms) from memory.
 - Pygame window under WSLg untested (GTKWave works).
-- 300 cm run at SCALE 1 on the CPU took over 6 minutes; cause unknown.
+- The first 6-pass robot.c is only in Git history (commit 51208c5).
 
 ## Exact Next Action
-1. cd ~/MicroWatt_MicroBot; git log --oneline | head -5; git status --short; grep -n -E "WALL_MM|math_real|wall_proc" testbench/robot_tb.vhdl; tail -3 testbench/robot_tb.vhdl
-2. If the wall edits are missing or half-applied, redo them (design in PROJECT_HANDOVER.md), then rebuild robot_tb and run.
-3. Edit firmware/robot/robot.c: loop 400 passes, print only when action changes. Run with -gSCALE=100 -gWALL_MM=600 --stop-time about 20ms and read the POSE log.
+1. cd ~/MicroWatt_MicroBot; git log --oneline | head -4; git status --short
+2. Step 6: add a TURN_GAIN (faster-than-physical turn, not 100x) or run ~6 ms in the background, to see the robot turn away and resume FORWARD. Then Stage 7 (full run + log files), Stage 8 (Pygame viewer reading POSE lines).

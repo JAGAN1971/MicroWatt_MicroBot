@@ -673,3 +673,18 @@ Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN (no 400/1 flip-flop).
 POSE: x stops at 5500 (tenths mm) from 27 us; d 23,20,17,14,11,8,6 then 5; L ramps 900 -> -1000 with R=1000; th rises slowly (57 milli-rad at 39 us).
 VERIFIED: closed loop, all three zones, wall stop, physical turn rate.
 Not shown: robot clearing the wall and resuming FORWARD (needs longer run).
+
+## CONSOLIDATED REFERENCE (as of Stage 6 Step 5h)
+
+Environment: Ubuntu 22.04.5 WSL2 x86_64; git 2.34.1, Python 3.10.12, GHDL 7.0.0-dev (LLVM 14), GTKWave 3.3.104, powerpc64le-linux-gnu-gcc 11.4.0, pygame 2.6.1, cocotb 1.8.1.
+GPIO 0xc0007000: DATA_OUT 0x00, DATA_IN 0x04, DIR 0x08, DATA_SET 0x10, DATA_CLR 0x14. Clock 100 MHz; mftb 1 tick = 10 ns.
+Console = stderr; VHDL trace (POSE, SPEED, GPIO_OUT lines) = stdout. Exit 1 with "end of test" = firmware returned from main; exit 0 from --stop-time = not finished.
+
+Build robot_tb (run in microwatt/, then mv robot_tb ../simulation/): the core_tb ghdl command (ghdl -c --std=08 -Psim-unisim -Wl,sim_vhpi_c.o -Wl,sim_bram_helpers_c.o -Wl,sim_console_c.o -Wl,sim_jtag_socket_c.o + ordered core file list ending glibc_random_helpers.vhdl) followed by ../robot_peripherals/ultrasonic_sensor/hcsr04.vhdl ../robot_peripherals/motor_driver/hbridge.vhdl ../robot_peripherals/motor_models/dc_motor.vhdl ../robot_peripherals/robot_model/robot_model.vhdl ../testbench/robot_tb.vhdl -e robot_tb. The full command is in the earlier "Stage 3 Step 7" section of this file. New VHDL files go before robot_tb.vhdl.
+Firmware: cd firmware/<name>; make <name>.bin. New folder: copy head.S, powerpc.lds, Makefile, sed the name. firmware/robot needs CFLAGS -fno-asynchronous-unwind-tables -fno-unwind-tables and .data at 0x3000 in powerpc.lds (else .bss/.eh_frame overlap).
+Run from microwatt/: ln -sf ../firmware/robot/robot.bin main_ram.bin; ../simulation/robot_tb -gSCALE=100 -gGAIN=100 -gWALL_MM=600 -gDISTANCE=N --stop-time=2ms. main_ram.bin currently -> firmware/robot/robot.bin. Real time about 1 min per simulated ms with the CPU running; SCALE=100 sensor-only runs take 5-15 s.
+POSE line: POSE t_us=<robot us> x=<tenths mm> y=<tenths mm> th=<milli-rad> L=<speed> R=<speed> d=<cm>. Extract: grep -a POSE trace | sed 's/.*note): //'.
+Standalone tests (ghdl -a/-e --workdir=/tmp, rm -f /tmp/work-obj08.cf first): testbench/hcsr04_tb, hcsr04_s100_tb, hbridge_tb, dc_motor_tb, robot_model_tb. All passed (robot_model_tb re-passed after GAIN change).
+Generics: robot_tb (DISTANCE, SCALE, WALL_MM, GAIN); hcsr04 (SCALE); dc_motor (SCALE); robot_model (SCALE, GAIN, WALL_MM).
+Pitfalls: long heredocs truncated; always verify edits with grep (sed text guesses missed: "entity work.hcsr04", "GAIN => GAIN" spacing); logs in simulation/ get overwritten by later runs.
+Git: microwatt is a submodule (clone with --recurse-submodules). Known commits: 68ae59d, 6401e53, bb0d46a, b68615a, c1e0fbc, 8c7ee67, ad039aa, a9d41ea, c89813e, 51208c5, d825698, 553b391.
