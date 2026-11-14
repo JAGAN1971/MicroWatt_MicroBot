@@ -604,3 +604,11 @@ STAGE 5 COMPLETE. Git: a9d41ea; motor_s100 and docs uncommitted until next commi
 Differential-drive model: inputs speed_l/speed_r (-1000..1000), outputs x_mm, y_mm, theta (rad, CCW+). 300 mm/s at 1000, wheel base 100 mm, step 100 us / SCALE (DT = 0.0001 robot-s).
 Standalone testbench/robot_model_tb.vhdl: forward 1 s -> x=300 mm, y=0, heading 0; spin (L=-1000,R=1000) 0.2618 s -> heading 90.0 deg, position unchanged; forward 1 s -> (300, 300) mm. VERIFIED at SCALE=1.
 Not tested: SCALE=100, wiring into robot_tb, logging for the visualiser.
+
+## Stage 6, Steps 2-3: robot_model wired into robot_tb, POSE log
+
+robot_tb.vhdl: signals x_mm,y_mm,theta; model0 (robot_model, SCALE); pose_log process every 100 us/SCALE:
+ "POSE t_us=<robot us> x=<tenths mm> y=<tenths mm> th=<milli-rad> L=<speed> R=<speed> d=<cm>"
+t_us = sim_ns * SCALE / 1000. Run: robot_tb -gSCALE=100 --stop-time=3ms with motor_s100.bin, real 11.7 s, 203 POSE lines.
+VERIFIED: motor speeds from CPU firmware drive the pose model; x grows forward, th grows when left reverses.
+Extract log: grep -a POSE trace | sed 's/.*note): //'

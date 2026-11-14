@@ -15,6 +15,7 @@ architecture behave of robot_tb is
     signal gpio_dir : std_ulogic_vector(31 downto 0);
     signal gpio_in  : std_ulogic_vector(31 downto 0);
     signal echo_s : std_ulogic;
+    signal x_mm, y_mm, theta : real := 0.0;
     signal drive_l, drive_r, speed_l, speed_r : integer := 0;
     signal distance_cm : integer := DISTANCE;
 begin
@@ -80,6 +81,22 @@ begin
     speed_report: process(speed_l, speed_r)
     begin
         report "SPEED L=" & integer'image(speed_l) & " R=" & integer'image(speed_r) & " at " & time'image(now);
+    end process;
+
+
+    -- Virtual robot pose + trace log for the visualiser
+    model0: entity work.robot_model generic map (SCALE => SCALE)
+        port map (speed_l => speed_l, speed_r => speed_r, x_mm => x_mm, y_mm => y_mm, theta => theta);
+
+    pose_log: process
+    begin
+        wait for 100 us / SCALE;
+        report "POSE t_us=" & integer'image(integer(real(now / 1 ns) * real(SCALE) / 1000.0)) &
+               " x=" & integer'image(integer(x_mm * 10.0)) &
+               " y=" & integer'image(integer(y_mm * 10.0)) &
+               " th=" & integer'image(integer(theta * 1000.0)) &
+               " L=" & integer'image(speed_l) & " R=" & integer'image(speed_r) &
+               " d=" & integer'image(distance_cm);
     end process;
 
 end;
