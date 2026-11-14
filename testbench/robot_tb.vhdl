@@ -5,7 +5,7 @@ use ieee.math_real.all;
 library work;
 
 entity robot_tb is
-    generic (DISTANCE : integer := 100; SCALE : positive := 1; WALL_MM : integer := 0; GAIN : positive := 1);
+    generic (DISTANCE : integer := 100; SCALE : positive := 1; WALL_MM : integer := 0; GAIN : positive := 1; TURN_GAIN : positive := 1);
 end robot_tb;
 
 architecture behave of robot_tb is
@@ -86,7 +86,7 @@ begin
 
 
     -- Virtual robot pose + trace log for the visualiser
-    model0: entity work.robot_model generic map (SCALE => SCALE, GAIN => GAIN, WALL_MM => WALL_MM)
+    model0: entity work.robot_model generic map (SCALE => SCALE, GAIN => GAIN, WALL_MM => WALL_MM, TURN_GAIN => TURN_GAIN)
         port map (speed_l => speed_l, speed_r => speed_r, x_mm => x_mm, y_mm => y_mm, theta => theta);
 
     pose_log: process

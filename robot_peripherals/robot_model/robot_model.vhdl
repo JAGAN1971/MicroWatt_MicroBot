@@ -3,7 +3,7 @@ library ieee;
 use ieee.math_real.all;
 
 entity robot_model is
-    generic (SCALE : positive := 1; GAIN : positive := 1; WALL_MM : integer := 0);
+    generic (SCALE : positive := 1; GAIN : positive := 1; WALL_MM : integer := 0; TURN_GAIN : positive := 1);
     port (
         speed_l : in  integer;   -- -1000..1000
         speed_r : in  integer;
@@ -25,7 +25,7 @@ begin
         vl := real(speed_l) / 1000.0 * VMAX;
         vr := real(speed_r) / 1000.0 * VMAX;
         v  := (vl + vr) / 2.0 * real(GAIN);
-        w  := (vr - vl) / WHEEL;
+        w  := (vr - vl) / WHEEL * real(TURN_GAIN);
         x  := x + v * cos(th) * DT;
         if WALL_MM > 0 and x > real(WALL_MM) - 50.0 then x := real(WALL_MM) - 50.0; end if;
         y  := y + v * sin(th) * DT;

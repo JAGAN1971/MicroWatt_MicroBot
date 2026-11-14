@@ -688,3 +688,12 @@ Standalone tests (ghdl -a/-e --workdir=/tmp, rm -f /tmp/work-obj08.cf first): te
 Generics: robot_tb (DISTANCE, SCALE, WALL_MM, GAIN); hcsr04 (SCALE); dc_motor (SCALE); robot_model (SCALE, GAIN, WALL_MM).
 Pitfalls: long heredocs truncated; always verify edits with grep (sed text guesses missed: "entity work.hcsr04", "GAIN => GAIN" spacing); logs in simulation/ get overwritten by later runs.
 Git: microwatt is a submodule (clone with --recurse-submodules). Known commits: 68ae59d, 6401e53, bb0d46a, b68615a, c1e0fbc, 8c7ee67, ad039aa, a9d41ea, c89813e, 51208c5, d825698, 553b391.
+
+## Stage 6, Step 6: TURN_GAIN and full avoidance cycle
+
+robot_model/robot_tb: generic TURN_GAIN (default 1); w := (vr - vl)/WHEEL*real(TURN_GAIN). Regression at 1 passed (300 mm, 90.0 deg, (300,300)). Rebuild ghdl exit 0.
+Run: robot_tb -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gWALL_MM=600 --stop-time=4ms, real 3m28s.
+Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN, d=23 SLOW off, d=400 FORWARD.
+POSE: x holds 5500, y 73, th 18 -> 1539 milli-rad (~88 deg), d 5 -> 46 -> 400 as heading turns away; motors ease off at ~54 us.
+VERIFIED: approach, slow, stop at wall, turn, clear, resume FORWARD decision, all by CPU firmware.
+Not seen: robot driving away after the final FORWARD (run ended). All speed/turn/time accelerated (GAIN 100, TURN_GAIN 10, SCALE 100).
