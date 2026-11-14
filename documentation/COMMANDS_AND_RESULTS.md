@@ -739,3 +739,6 @@ run1_pose.txt (3500 lines) last line: t_us=350000 x=3000 y=80179 th=1602 L=R=100
 approach_100/260/400/540 panels: t=10.1/26.1/40.1/54.1 ms; x=74/550/550/550 mm; heading 0/0/36/84 deg; L,R=1000,1000 / 680,1000 / -1000,1000 / -920,920; d=53/5/6/48. All match log lines (viewer picks nearest row, step 4).
 Shown: approach, stop at wall (x=550), pivot, clear, drive away (shot_* frames: heading 92, d=400, y up to 9508 mm).
 STAGE 8 VERIFIED. Viewer is display only. Copies in Desktop/microbot_shots.
+
+## Stage 9, Step 1: boundary tests (robot.bin, -gSCALE=100 -gDISTANCE=N --stop-time=1ms)
+15 -> d=15 TURN; 16 -> SLOW off/on/off; 30 -> SLOW off/on/off; 31 -> d=31 FORWARD. VERIFIED. Measured distances exact; print-on-change explains single lines.
