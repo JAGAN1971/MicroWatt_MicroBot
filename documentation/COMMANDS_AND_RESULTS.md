@@ -598,3 +598,9 @@ SPEED: L 700 -> 100 @91us -> -100 @101us -> -900 @141us; R=1000 saturated; stop 
 VERIFIED: forward, reverse through zero, independent left/right, stop, all driven by CPU firmware via GPIO bits 2-7 at SCALE=100.
 Not seen: final settle to 0. Not tested: PWM aliasing, firmware TIMEOUT path.
 STAGE 5 COMPLETE. Git: a9d41ea; motor_s100 and docs uncommitted until next commit.
+
+## Stage 6, Step 1: robot_model.vhdl (robot_peripherals/robot_model)
+
+Differential-drive model: inputs speed_l/speed_r (-1000..1000), outputs x_mm, y_mm, theta (rad, CCW+). 300 mm/s at 1000, wheel base 100 mm, step 100 us / SCALE (DT = 0.0001 robot-s).
+Standalone testbench/robot_model_tb.vhdl: forward 1 s -> x=300 mm, y=0, heading 0; spin (L=-1000,R=1000) 0.2618 s -> heading 90.0 deg, position unchanged; forward 1 s -> (300, 300) mm. VERIFIED at SCALE=1.
+Not tested: SCALE=100, wiring into robot_tb, logging for the visualiser.
