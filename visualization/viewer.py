@@ -27,7 +27,7 @@ while running:
     for ev in pygame.event.get():
         if ev.type == pygame.QUIT:
             running = False
-    i = min(i + 20, len(rows) - 1)
+    i = min(i + 4, len(rows) - 1)
     t, x, y, th, l, r, d = rows[i]
     trail.append((x, y))
     cx, cy = W / 2, H / 2

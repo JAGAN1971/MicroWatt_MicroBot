@@ -709,3 +709,8 @@ simulation/ is git-ignored; files live on disk only. Exit code of this run not r
 window_test.py: pygame driver x11 under WSLg, "window test done".
 visualization/viewer.py (56 lines): reads simulation/run1_pose.txt, draws robot, wall at x=600 mm, trail and panel (display only; no control logic). py_compile 0; prints "loaded 4000 pose lines"; exits normally.
 Not confirmed: what the window looked like (user has not described it). Replay 20 log lines per frame at 60 fps (~3.5 s).
+
+## Stage 8, Step 3: slower replay
+
+viewer.py line 30 changed to i = min(i + 4, ...) (about 17 s replay). Ran without error, "loaded 4000 pose lines".
+Window appearance NOT yet confirmed by user. Expected final panel: x~253 mm, y~9517 mm, heading~92 deg, L=R=1000, d=400.
