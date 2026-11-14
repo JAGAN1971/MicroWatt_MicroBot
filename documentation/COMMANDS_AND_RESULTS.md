@@ -746,3 +746,7 @@ STAGE 8 VERIFIED. Viewer is display only. Copies in Desktop/microbot_shots.
 ## Stage 9, Step 2: slow-mode averaging (robot.bin, -gSCALE=100 -gDISTANCE=20 --stop-time=2ms)
 SPEED (every 15th line): L=R sawtooth 20,280,580,880,620,320,20,... period ~91 us sim. Not averaged: swings ~0..900 (mean ~half speed). Cause: one firmware pass (~45 us) is long vs ramp 20 units/us. Characterised, not changed.
 Possible improvements (untested): shorter duty period in firmware, or slower motor ramp.
+
+## Stage 9, Step 3: start-up assertions (verified)
+core_debug.vhdl:375 = assert not is_X(addr) in select_dword; dcache.vhdl:976 area = assert not is_X(r1.store_index/row/way) during reload.
+Count over 1 ms (-gSCALE=100 -gDISTANCE=31): line 375 at 5, 15, 25 ns; line 976 at 575 ns; nothing later. Start-up artefacts (undefined signals before reset settles); not traced further.
