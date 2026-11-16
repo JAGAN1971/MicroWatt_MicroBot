@@ -5,7 +5,7 @@ use ieee.math_real.all;
 library work;
 
 entity robot_tb is
-    generic (DISTANCE : integer := 100; SCALE : positive := 1; WALL_MM : integer := 0; GAIN : positive := 1; TURN_GAIN : positive := 1);
+    generic (DISTANCE : integer := 100; SCALE : positive := 1; ARENA_MM : integer := 0; GAIN : positive := 1; TURN_GAIN : positive := 1);
 end robot_tb;
 
 architecture behave of robot_tb is
@@ -86,40 +86,64 @@ begin
 
 
     -- Virtual robot pose + trace log for the visualiser
-    model0: entity work.robot_model generic map (SCALE => SCALE, GAIN => GAIN, WALL_MM => WALL_MM, TURN_GAIN => TURN_GAIN)
+    model0: entity work.robot_model generic map (SCALE => SCALE, GAIN => GAIN, ARENA_MM => ARENA_MM, TURN_GAIN => TURN_GAIN)
         port map (speed_l => speed_l, speed_r => speed_r, x_mm => x_mm, y_mm => y_mm, theta => theta);
 
     pose_log: process
+        function fmt2(h : integer) return string is
+            variable a : natural := abs(h);
+            variable f : natural := a mod 100;
+        begin
+            if h < 0 then
+                if f < 10 then return "-" & integer'image(a / 100) & ".0" & integer'image(f);
+                else return "-" & integer'image(a / 100) & "." & integer'image(f); end if;
+            else
+                if f < 10 then return integer'image(a / 100) & ".0" & integer'image(f);
+                else return integer'image(a / 100) & "." & integer'image(f); end if;
+            end if;
+        end function;
     begin
         wait for 100 us / SCALE;
         report "POSE t_us=" & integer'image(integer(real(now / 1 ns) * real(SCALE) / 1000.0)) &
-               " x=" & integer'image(integer(x_mm * 10.0)) &
-               " y=" & integer'image(integer(y_mm * 10.0)) &
+               " x_cm=" & fmt2(integer(x_mm * 10.0)) &
+               " y_cm=" & fmt2(integer(y_mm * 10.0)) &
                " th=" & integer'image(integer(theta * 1000.0)) &
                " L=" & integer'image(speed_l) & " R=" & integer'image(speed_r) &
-               " d=" & integer'image(distance_cm);
+               " d_cm=" & integer'image(distance_cm);
     end process;
 
 
-    -- Wall at x = WALL_MM: distance seen by the sensor along the heading
+    -- Arena: distance (cm) from the robot along its heading to the nearest of 4 walls
     wall_proc: process
-        variable c, d : real;
+        variable c, sn, t, tmin, d : real;
         variable di : integer;
     begin
         wait for 100 us / SCALE;
-        if WALL_MM > 0 then
+        if ARENA_MM > 0 then
             c := cos(theta);
-            if c < 0.05 then
+            sn := sin(theta);
+            tmin := 1.0e9;
+            if c > 1.0e-6 then
+                t := (real(ARENA_MM) - x_mm) / c;
+                if t < tmin then tmin := t; end if;
+            elsif c < -1.0e-6 then
+                t := (-real(ARENA_MM) - x_mm) / c;
+                if t < tmin then tmin := t; end if;
+            end if;
+            if sn > 1.0e-6 then
+                t := (real(ARENA_MM) - y_mm) / sn;
+                if t < tmin then tmin := t; end if;
+            elsif sn < -1.0e-6 then
+                t := (-real(ARENA_MM) - y_mm) / sn;
+                if t < tmin then tmin := t; end if;
+            end if;
+            d := tmin / 10.0;
+            if d > 400.0 then
                 di := 400;
+            elsif d < 1.0 then
+                di := 1;
             else
-                d := (real(WALL_MM) - x_mm) / 10.0 / c;
-                if d > 400.0 then
-                    di := 400;
-                elsif d < 1.0 then
-                    di := 1;
-                else
-                    di := integer(d);
-                end if;
+                di := integer(d);
             end if;
             distance_cm <= di;
         end if;

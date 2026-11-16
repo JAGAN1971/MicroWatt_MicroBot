@@ -760,3 +760,8 @@ Replay: cd visualization && python3 viewer.py ../simulation/final_pose.txt
 Square arena, walls at x,y = +/-ARENA_MM, robot clamped 50 mm inside, 0 = none. GAIN forward only, TURN_GAIN turn only (unchanged).
 Standalone: no arena x=3000/heading 900/(3000,3000) unchanged; ARENA_MM=200 gives x=1500, heading 900, (1500,1500). VERIFIED.
 testbench/robot_arena_tb.vhdl added. robot_tb.vhdl still uses WALL_MM, so CPU build fails until Step 3.
+
+## OAR update, Step 3: robot_tb.vhdl arena ray-cast + cm output
+WALL_MM replaced by ARENA_MM (generic + model0). wall_proc ray-casts to nearest of 4 walls (cm, clamp 1..400). POSE format now: POSE t_us= x_cm= y_cm= th= L= R= d_cm= (cm with 2 decimals via fmt2).
+Run (old robot.c): -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gARENA_MM=1000 --stop-time=1ms, real 1m10s.
+VERIFIED: x_cm 0.00 -> 28.65, d_cm 100 -> 72 (one-step lag ~0.3 cm). Not seen: wall contact, other walls.
