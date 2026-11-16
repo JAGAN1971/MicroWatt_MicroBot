@@ -788,3 +788,8 @@ Continuous run (no --stop-time) issued; output not yet inspected. viewer.py upda
 Console: d=114 FORWARD; d=18 STOP; d=7 TURN RIGHT; d=400 FORWARD; d=21 STOP; d=10 TURN RIGHT; d=400 FORWARD. One obstacle per avoidance cycle. VERIFIED for ~2 cycles.
 New message "Failed to bind debug socket !": probable leftover robot_tb process holding the JTAG socket (unverified; check ps).
 Continuous run (--unbuffered) still to be tested. viewer.py not yet verified.
+
+## Continuous run (no --stop-time, robot_tb --unbuffered ... | grep --line-buffered | sed -u > live_pose.txt)
+Checks at three moments: 216 / 399 / 547 lines; last t_us 21500 / 39800 / 54600 us. Last line: x_cm=107.70 L=R=0 d_cm=7 (first stop; obstacle at x=129.90). File grows without a stop time. Earlier empty file was block buffering; --unbuffered fixed it.
+"Failed to bind debug socket !" still printed at start of live_console.log; cause unconfirmed (ps check not seen).
+visualization/viewer.py rewritten (viewer_arena.py = previous): reads POSE + OBS lines, centimetres, camera follows robot, grid, orange obstacle discs r=10 cm, --live follows file. Viewer not yet confirmed by user.
