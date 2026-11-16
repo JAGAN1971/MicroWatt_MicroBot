@@ -793,3 +793,13 @@ Continuous run (--unbuffered) still to be tested. viewer.py not yet verified.
 Checks at three moments: 216 / 399 / 547 lines; last t_us 21500 / 39800 / 54600 us. Last line: x_cm=107.70 L=R=0 d_cm=7 (first stop; obstacle at x=129.90). File grows without a stop time. Earlier empty file was block buffering; --unbuffered fixed it.
 "Failed to bind debug socket !" still printed at start of live_console.log; cause unconfirmed (ps check not seen).
 visualization/viewer.py rewritten (viewer_arena.py = previous): reads POSE + OBS lines, centimetres, camera follows robot, grid, orange obstacle discs r=10 cm, --live follows file. Viewer not yet confirmed by user.
+
+## Continuous random-obstacle run, stopped by Ctrl+C
+live_pose.txt: 5560 lines (5555 POSE + 5 OBS), last t_us=555500, x_cm=107.85 y_cm=-73.80 th=-14256 L=R=0 d_cm=14. Console tail: four repeats of d=400 FORWARD -> d=25..27 STOP -> d=13..14 TURN RIGHT (one turn started at d=3). No SLOW. File rate ~1000 lines/min (earlier estimate of 80/min was wrong).
+VERIFIED: continuous run with no --stop-time; repeated STOP -> TURN RIGHT -> FORWARD cycles by firmware.
+Not confirmed: viewer output, "Failed to bind debug socket" cause, min d_cm over run.
+
+## Continuous run checks (live_pose.txt)
+OBS: 5 (t_us 100, 107100, 195100, 278300, 369700). TURN RIGHT console lines: 6 (one more than OBS; cause not traced, old obstacles persist in 6 slots). no-echo lines: 0. Minimum d_cm: 3.
+viewer.py (126 lines): compile 0, ARENA|WALL count 0. Replay "loaded 5555 pose lines, 5 obstacles"; wrote simulation/rnd_shot_300/1500/3000/5000.png (18-22 KB), copied to Desktop/microbot_shots. Image content NOT yet checked.
+ps showed 1 robot_tb process still running after the run; possible orphan holding the JTAG socket (unverified).
