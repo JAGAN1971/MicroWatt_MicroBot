@@ -5,7 +5,7 @@ use ieee.math_real.all;
 library work;
 
 entity robot_tb is
-    generic (DISTANCE : integer := 100; SCALE : positive := 1; ARENA_MM : integer := 0; GAIN : positive := 1; TURN_GAIN : positive := 1);
+    generic (DISTANCE : integer := 100; SCALE : positive := 1; ARENA_MM : integer := 0; RANDOM_OBS : integer := 0; SEED : positive := 7; GAIN : positive := 1; TURN_GAIN : positive := 1);
 end robot_tb;
 
 architecture behave of robot_tb is
@@ -113,16 +113,61 @@ begin
     end process;
 
 
-    -- Arena: distance (cm) from the robot along its heading to the nearest of 4 walls
+    -- Sensor distance: random obstacles (RANDOM_OBS=1) or arena walls (ARENA_MM>0)
     wall_proc: process
-        variable c, sn, t, tmin, d : real;
-        variable di : integer;
+        function fmt2(h : integer) return string is
+            variable a : natural := abs(h);
+            variable f : natural := a mod 100;
+        begin
+            if h < 0 then
+                if f < 10 then return "-" & integer'image(a / 100) & ".0" & integer'image(f);
+                else return "-" & integer'image(a / 100) & "." & integer'image(f); end if;
+            else
+                if f < 10 then return integer'image(a / 100) & ".0" & integer'image(f);
+                else return integer'image(a / 100) & "." & integer'image(f); end if;
+            end if;
+        end function;
+        type real_arr is array (0 to 5) of real;
+        variable obx : real_arr := (others => 1.0e9);
+        variable oby : real_arr := (others => 2.0e9);
+        variable nobs : natural := 0;
+        variable s1 : positive := SEED;
+        variable s2 : positive := 99;
+        variable u1, u2, c, sn, t, tmin, dx, dy, p, proj, dist, ahead, lat, d : real;
+        variable di, slot : integer;
+        constant RR : real := 160.0;
     begin
         wait for 100 us / SCALE;
-        if ARENA_MM > 0 then
-            c := cos(theta);
-            sn := sin(theta);
-            tmin := 1.0e9;
+        c := cos(theta);
+        sn := sin(theta);
+        tmin := 1.0e9;
+        if RANDOM_OBS > 0 then
+            for k in 0 to 5 loop
+                dx := obx(k) - x_mm;
+                dy := oby(k) - y_mm;
+                proj := dx * c + dy * sn;
+                p := abs(dx * sn - dy * c);
+                if proj > 0.0 and p < RR then
+                    dist := proj - sqrt(RR * RR - p * p);
+                    if dist < tmin then tmin := dist; end if;
+                end if;
+            end loop;
+            if tmin > 1500.0 and abs(speed_l - speed_r) < 100 then
+                uniform(s1, s2, u1);
+                uniform(s1, s2, u2);
+                ahead := 700.0 + u1 * 600.0;
+                lat := (u2 - 0.5) * 100.0;
+                slot := nobs mod 6;
+                obx(slot) := x_mm + ahead * c - lat * sn;
+                oby(slot) := y_mm + ahead * sn + lat * c;
+                nobs := nobs + 1;
+                tmin := ahead - 160.0;
+                report "OBS t_us=" & integer'image(integer(real(now / 1 ns) * real(SCALE) / 1000.0)) &
+                       " slot=" & integer'image(slot) &
+                       " x_cm=" & fmt2(integer(obx(slot) * 10.0)) &
+                       " y_cm=" & fmt2(integer(oby(slot) * 10.0)) & " r_cm=10";
+            end if;
+        elsif ARENA_MM > 0 then
             if c > 1.0e-6 then
                 t := (real(ARENA_MM) - x_mm) / c;
                 if t < tmin then tmin := t; end if;
@@ -137,6 +182,8 @@ begin
                 t := (-real(ARENA_MM) - y_mm) / sn;
                 if t < tmin then tmin := t; end if;
             end if;
+        end if;
+        if RANDOM_OBS > 0 or ARENA_MM > 0 then
             d := tmin / 10.0;
             if d > 400.0 then
                 di := 400;

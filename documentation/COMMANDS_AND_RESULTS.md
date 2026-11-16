@@ -776,3 +776,9 @@ Not tested: corners, continuous run without --stop-time, viewer update (cm HUD, 
 ## OAR Step 4b: full 2 ms path (oar_pose.txt, 2000 lines, 200 robot-ms)
 Three cycles: stop at (88.50, 0) d=12; right turn to th=-2130 (-122 deg); drive to (32.67,-90.64) d=11; second stop; right turn to th=-3504 (-200 deg); drive toward -x wall (x=-62.79 d=40 at 200 ms). Turn is clockwise (L=1000 R=-1000). Corrections: first turn ends at -122 deg, not -90; d=60 was the instant d crossed 45.
 Not seen: third stop, corners, run without --stop-time.
+
+## Continuous random-obstacle mode (robot_tb.vhdl: RANDOM_OBS, SEED generics; OBS log lines)
+Obstacle = disk r=10 cm (sensor treats 16 cm incl. robot half-width); spawns 70-130 cm ahead, +/-5 cm lateral, when nothing within 150 cm; 6 slots; deterministic seed (default 7).
+2 ms test (-gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gRANDOM_OBS=1, 2m32s): 2000 POSE, 11 OBS. Console: three cycles FORWARD -> STOP -> TURN RIGHT (d=114/18/7, 80/27/14, 82/26/13 cm). No SLOW, no no-echo.
+FLAW: OBS spawned in clusters during turns (72.4-85.5 ms: 5 slots; 129-144 ms: 5 more), reading from timestamps. Fix: spawn only when abs(speed_l-speed_r) < 100.
+Continuous run (no --stop-time) issued; output not yet inspected. viewer.py update (OBS, live) not yet verified.
