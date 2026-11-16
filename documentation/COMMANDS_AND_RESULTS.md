@@ -803,3 +803,7 @@ Not confirmed: viewer output, "Failed to bind debug socket" cause, min d_cm over
 OBS: 5 (t_us 100, 107100, 195100, 278300, 369700). TURN RIGHT console lines: 6 (one more than OBS; cause not traced, old obstacles persist in 6 slots). no-echo lines: 0. Minimum d_cm: 3.
 viewer.py (126 lines): compile 0, ARENA|WALL count 0. Replay "loaded 5555 pose lines, 5 obstacles"; wrote simulation/rnd_shot_300/1500/3000/5000.png (18-22 KB), copied to Desktop/microbot_shots. Image content NOT yet checked.
 ps showed 1 robot_tb process still running after the run; possible orphan holding the JTAG socket (unverified).
+
+## Viewer replay frames checked (rnd_shot_300/1500/3000/5000)
+Panels: t=30.1/150.1/300.1/500.1 ms; x=56.25/44.84/93.33/114.34 cm; y=0/-55.21/-55.47/-12.98; heading 0/-153/-77/-21 deg; d=58/10/33/400 cm; obstacles 1/2/4/5. Disc positions match OBS lines by arithmetic; gap in frame 1 matches d=58. Replay VERIFIED. --live mode not yet tested.
+ps: robot_tb pid 13152 state T (suspended by Ctrl+Z, old --stop-time=60ms run). pkill (SIGTERM) did not remove it; use pkill -9. Suspected holder of the JTAG socket ("Failed to bind debug socket"), unverified.
