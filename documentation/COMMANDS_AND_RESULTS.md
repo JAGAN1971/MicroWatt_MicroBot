@@ -772,3 +772,7 @@ Run: -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gARENA_MM=1000 --stop-time=2ms, real
 Console: d=100 FORWARD; d=24 STOP; d=12 TURN RIGHT; d=101 FORWARD; d=23 STOP; d=11 TURN RIGHT; d=60 FORWARD.
 POSE: x_cm 4.68 -> 76.35 (d_cm 96 -> 24); stops at x_cm 88.50, d_cm 12 (coasting after stop); turn th 0 -> -465 milli-rad (clockwise) with L=1000 R=-1000. VERIFIED two obstacle cycles.
 Not tested: corners, continuous run without --stop-time, viewer update (cm HUD, arena, live follow).
+
+## OAR Step 4b: full 2 ms path (oar_pose.txt, 2000 lines, 200 robot-ms)
+Three cycles: stop at (88.50, 0) d=12; right turn to th=-2130 (-122 deg); drive to (32.67,-90.64) d=11; second stop; right turn to th=-3504 (-200 deg); drive toward -x wall (x=-62.79 d=40 at 200 ms). Turn is clockwise (L=1000 R=-1000). Corrections: first turn ends at -122 deg, not -90; d=60 was the instant d crossed 45.
+Not seen: third stop, corners, run without --stop-time.
