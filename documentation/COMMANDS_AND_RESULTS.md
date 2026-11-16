@@ -755,3 +755,8 @@ Count over 1 ms (-gSCALE=100 -gDISTANCE=31): line 375 at 5, 15, 25 ns; line 976 
 robot_tb -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gWALL_MM=600 --stop-time=4ms, real 4m09s. Files (write-protected): simulation/final_trace.log, final_console.log, final_pose.txt (4000 POSE lines).
 Console: d=60 FORWARD, d=27 SLOW on, d=12 TURN, d=23 SLOW off, d=400 FORWARD (same as earlier run).
 Replay: cd visualization && python3 viewer.py ../simulation/final_pose.txt
+
+## OAR update, Step 2: robot_model.vhdl arena (WALL_MM replaced by ARENA_MM)
+Square arena, walls at x,y = +/-ARENA_MM, robot clamped 50 mm inside, 0 = none. GAIN forward only, TURN_GAIN turn only (unchanged).
+Standalone: no arena x=3000/heading 900/(3000,3000) unchanged; ARENA_MM=200 gives x=1500, heading 900, (1500,1500). VERIFIED.
+testbench/robot_arena_tb.vhdl added. robot_tb.vhdl still uses WALL_MM, so CPU build fails until Step 3.
