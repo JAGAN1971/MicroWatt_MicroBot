@@ -782,3 +782,9 @@ Obstacle = disk r=10 cm (sensor treats 16 cm incl. robot half-width); spawns 70-
 2 ms test (-gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gRANDOM_OBS=1, 2m32s): 2000 POSE, 11 OBS. Console: three cycles FORWARD -> STOP -> TURN RIGHT (d=114/18/7, 80/27/14, 82/26/13 cm). No SLOW, no no-echo.
 FLAW: OBS spawned in clusters during turns (72.4-85.5 ms: 5 slots; 129-144 ms: 5 more), reading from timestamps. Fix: spawn only when abs(speed_l-speed_r) < 100.
 Continuous run (no --stop-time) issued; output not yet inspected. viewer.py update (OBS, live) not yet verified.
+
+## Random obstacles: spawn fix verified (spawn only when abs(speed_l-speed_r) < 100)
+2 ms run (-gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gRANDOM_OBS=1, 1m48s): 2000 POSE, 3 OBS at 0.1, 107.1, 195.1 ms (was 11 in clusters).
+Console: d=114 FORWARD; d=18 STOP; d=7 TURN RIGHT; d=400 FORWARD; d=21 STOP; d=10 TURN RIGHT; d=400 FORWARD. One obstacle per avoidance cycle. VERIFIED for ~2 cycles.
+New message "Failed to bind debug socket !": probable leftover robot_tb process holding the JTAG socket (unverified; check ps).
+Continuous run (--unbuffered) still to be tested. viewer.py not yet verified.
