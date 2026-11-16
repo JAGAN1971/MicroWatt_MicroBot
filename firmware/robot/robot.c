@@ -13,8 +13,14 @@
 #define R_IN2 (1 << 5)
 #define L_EN  (1 << 6)
 #define R_EN  (1 << 7)
-#define FWD   (L_IN1 | R_IN1 | L_EN | R_EN)
-#define SPIN  (L_IN2 | R_IN1 | L_EN | R_EN)
+#define FWD     (L_IN1 | R_IN1 | L_EN | R_EN)
+#define TURN_R  (L_IN1 | R_IN2 | L_EN | R_EN)
+
+#define OBSTACLE_CM 30
+#define CLEAR_CM    45
+#define STOP_PASSES 4
+
+enum { ST_FWD, ST_STOP, ST_TURN };
 
 static inline uint64_t mftb(void)
 {
@@ -74,37 +80,54 @@ static int measure_cm(void)
 int main(void)
 {
         console_init();
-        puts("\nROBOT START\n");
+        puts("\nROBOT START (OAR mode)\n");
         writel(0xFD, GPIO_BASE + GPIO_REG_DIR);
 
+        int state = ST_FWD;
+        int stop_count = 0;
         const char *last = 0;
-        for (int i = 0; i < 400; i++) {
+
+        for (;;) {
                 int d = measure_cm();
                 const char *act;
+
                 if (d < 0) {
-                        act = "STOP (invalid)";
+                        act = "STOP (no echo)";
                         motors(0);
-                } else if (d > 30) {
-                        act = "FORWARD";
-                        motors(FWD);
-                } else if (d > 15) {
-                        act = (i & 1) ? "SLOW on" : "SLOW off";
-                        motors((i & 1) ? FWD : 0);
+                } else if (state == ST_FWD) {
+                        if (d <= OBSTACLE_CM) {
+                                state = ST_STOP;
+                                stop_count = 0;
+                                act = "STOP";
+                                motors(0);
+                        } else {
+                                act = "FORWARD";
+                                motors(FWD);
+                        }
+                } else if (state == ST_STOP) {
+                        act = "STOP";
+                        motors(0);
+                        if (++stop_count >= STOP_PASSES)
+                                state = ST_TURN;
                 } else {
-                        act = "TURN";
-                        motors(SPIN);
+                        if (d > CLEAR_CM) {
+                                state = ST_FWD;
+                                act = "FORWARD";
+                                motors(FWD);
+                        } else {
+                                act = "TURN RIGHT";
+                                motors(TURN_R);
+                        }
                 }
+
                 if (act != last) {
-                puts("d=");
-                put_num(d);
-                puts(" ");
-                puts(act);
-                puts("\n");
-                last = act;
+                        puts("d=");
+                        put_num(d);
+                        puts(" cm ");
+                        puts(act);
+                        puts("\n");
+                        last = act;
                 }
                 wait_ticks(2000);
         }
-        motors(0);
-        puts("ROBOT DONE\n");
-        return 0;
 }

@@ -765,3 +765,10 @@ testbench/robot_arena_tb.vhdl added. robot_tb.vhdl still uses WALL_MM, so CPU bu
 WALL_MM replaced by ARENA_MM (generic + model0). wall_proc ray-casts to nearest of 4 walls (cm, clamp 1..400). POSE format now: POSE t_us= x_cm= y_cm= th= L= R= d_cm= (cm with 2 decimals via fmt2).
 Run (old robot.c): -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gARENA_MM=1000 --stop-time=1ms, real 1m10s.
 VERIFIED: x_cm 0.00 -> 28.65, d_cm 100 -> 72 (one-step lag ~0.3 cm). Not seen: wall contact, other walls.
+
+## OAR update, Step 4: robot.c state machine (FORWARD -> STOP x4 passes -> TURN RIGHT L=+1,R=-1 until d>45 -> FORWARD), no SLOW, for(;;)
+Thresholds: OBSTACLE_CM 30, CLEAR_CM 45. Console prints "d=NN cm <action>" on change.
+Run: -gSCALE=100 -gGAIN=100 -gTURN_GAIN=10 -gARENA_MM=1000 --stop-time=2ms, real 2m35s, 2000 POSE lines (oar_pose.txt, oar_console.log).
+Console: d=100 FORWARD; d=24 STOP; d=12 TURN RIGHT; d=101 FORWARD; d=23 STOP; d=11 TURN RIGHT; d=60 FORWARD.
+POSE: x_cm 4.68 -> 76.35 (d_cm 96 -> 24); stops at x_cm 88.50, d_cm 12 (coasting after stop); turn th 0 -> -465 milli-rad (clockwise) with L=1000 R=-1000. VERIFIED two obstacle cycles.
+Not tested: corners, continuous run without --stop-time, viewer update (cm HUD, arena, live follow).
