@@ -807,3 +807,17 @@ ps showed 1 robot_tb process still running after the run; possible orphan holdin
 ## Viewer replay frames checked (rnd_shot_300/1500/3000/5000)
 Panels: t=30.1/150.1/300.1/500.1 ms; x=56.25/44.84/93.33/114.34 cm; y=0/-55.21/-55.47/-12.98; heading 0/-153/-77/-21 deg; d=58/10/33/400 cm; obstacles 1/2/4/5. Disc positions match OBS lines by arithmetic; gap in frame 1 matches d=58. Replay VERIFIED. --live mode not yet tested.
 ps: robot_tb pid 13152 state T (suspended by Ctrl+Z, old --stop-time=60ms run). pkill (SIGTERM) did not remove it; use pkill -9. Suspected holder of the JTAG socket ("Failed to bind debug socket"), unverified.
+
+## Second machine (oa-Latitude-E7470, /home/oa/MicroWatt_MicroBot): OAR boundary tests
+GHDL 4.1.0 (gcc backend), gcc 13.3.0. make exit 0, hello_world OK, robot_tb ghdl exit 0, robot.bin 5792 B (RWX linker warning, harmless).
+Run from microwatt/ with -gSCALE=100 --stop-time=1ms: DISTANCE 0 -> d=-1 cm STOP (no echo); 30 -> STOP then TURN RIGHT; 31 -> FORWARD; 46 -> FORWARD. VERIFIED.
+robot_tb must run from microwatt/ (relative main_ram.bin).
+
+## Second machine (oa-Latitude-E7470, /home/oa/MicroWatt_MicroBot): OAR boundary tests
+GHDL 4.1.0 (gcc backend), gcc 13.3.0. make exit 0, hello_world OK, robot_tb ghdl exit 0, robot.bin 5792 B (RWX linker warning, harmless).
+Run from microwatt/ with -gSCALE=100 --stop-time=1ms: DISTANCE 0 -> d=-1 cm STOP (no echo); 30 -> STOP then TURN RIGHT; 31 -> FORWARD; 46 -> FORWARD. VERIFIED.
+robot_tb must run from microwatt/ (relative main_ram.bin).
+
+## Arty A7 groundwork (second machine)
+Vivado not installed (not on PATH; no /tools/Xilinx or /opt/Xilinx).
+microwatt/fpga/top-arty.vhdl: CLK_FREQUENCY 100000000, HAS_GPIO true, NGPIO 32, UART_IS_16550 false, HAS_UART1 true; gpio_in/out/dir declared as internal signals (lines 262-264). microwatt.core has targets arty_a7-35, arty_a7-35-nodram, arty_a7-100-nodram (line 321). Where GPIO connects to pins: not yet read.
