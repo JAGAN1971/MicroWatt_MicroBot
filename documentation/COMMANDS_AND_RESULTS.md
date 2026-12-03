@@ -821,3 +821,10 @@ robot_tb must run from microwatt/ (relative main_ram.bin).
 ## Arty A7 groundwork (second machine)
 Vivado not installed (not on PATH; no /tools/Xilinx or /opt/Xilinx).
 microwatt/fpga/top-arty.vhdl: CLK_FREQUENCY 100000000, HAS_GPIO true, NGPIO 32, UART_IS_16550 false, HAS_UART1 true; gpio_in/out/dir declared as internal signals (lines 262-264). microwatt.core has targets arty_a7-35, arty_a7-35-nodram, arty_a7-100-nodram (line 321). Where GPIO connects to pins: not yet read.
+
+## Arty pin plan: PIN_BASE (second machine)
+top-arty.vhdl maps GPIO bits 24-31 to Pmod JB pins 1,2,3,4,7,8,9,10 (tri-state under gpio_dir; constrained in arty_a7.xdc: E15 E16 D15 C15 J17 J18 K15 J15). Bits 0-8 drive RGB LEDs, 10-17 are buttons/switches. JA/JC/JD constraints are commented out.
+robot.c: PIN_BASE macro (default 0). robot_tb.vhdl: PIN_BASE generic (default 0) with generate block for gpio_in.
+Pin map on JB: TRIG bit24/pin1, ECHO bit25/pin2, L_IN1 26/3, L_IN2 27/4, R_IN1 28/7, R_IN2 29/8, L_EN 30/9, R_EN 31/10.
+Simulation: A (default fw+tb) d=31 FORWARD; B (PIN_BASE=24 fw + -gPIN_BASE=24) d=31 FORWARD; C (PIN_BASE=24 fw, default tb) d=-1 STOP (no echo). VERIFIED.
+Not verified: Digilent Pmod pin numbering, JB electrical behaviour on the board.

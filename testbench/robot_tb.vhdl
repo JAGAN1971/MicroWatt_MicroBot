@@ -5,7 +5,7 @@ use ieee.math_real.all;
 library work;
 
 entity robot_tb is
-    generic (DISTANCE : integer := 100; SCALE : positive := 1; ARENA_MM : integer := 0; RANDOM_OBS : integer := 0; SEED : positive := 7; GAIN : positive := 1; TURN_GAIN : positive := 1);
+    generic (DISTANCE : integer := 100; SCALE : positive := 1; ARENA_MM : integer := 0; RANDOM_OBS : integer := 0; SEED : positive := 7; PIN_BASE : natural := 0; GAIN : positive := 1; TURN_GAIN : positive := 1);
 end robot_tb;
 
 architecture behave of robot_tb is
@@ -63,19 +63,22 @@ begin
 
 
     -- Ultrasonic sensor: TRIG = gpio_out(0), ECHO -> gpio_in(1)
-    gpio_in <= (31 downto 2 => '0') & echo_s & '0';
+    gen_in: for i in 0 to 31 generate
+        g1: if i = PIN_BASE + 1 generate gpio_in(i) <= echo_s; end generate;
+        g0: if i /= PIN_BASE + 1 generate gpio_in(i) <= '0'; end generate;
+    end generate;
 
     sensor0: entity work.hcsr04 generic map (SCALE => SCALE)
         port map (
-            trig => gpio_out(0),
+            trig => gpio_out(PIN_BASE),
             echo => echo_s,
             distance_cm => distance_cm
         );
 
 
     -- Motors: L in1=gpio_out(2) in2=(3) en=(6); R in1=(4) in2=(5) en=(7)
-    hb_l: entity work.hbridge port map (in1 => gpio_out(2), in2 => gpio_out(3), en => gpio_out(6), drive => drive_l);
-    hb_r: entity work.hbridge port map (in1 => gpio_out(4), in2 => gpio_out(5), en => gpio_out(7), drive => drive_r);
+    hb_l: entity work.hbridge port map (in1 => gpio_out(PIN_BASE+2), in2 => gpio_out(PIN_BASE+3), en => gpio_out(PIN_BASE+6), drive => drive_l);
+    hb_r: entity work.hbridge port map (in1 => gpio_out(PIN_BASE+4), in2 => gpio_out(PIN_BASE+5), en => gpio_out(PIN_BASE+7), drive => drive_r);
     mot_l: entity work.dc_motor generic map (SCALE => SCALE) port map (drive => drive_l, speed => speed_l);
     mot_r: entity work.dc_motor generic map (SCALE => SCALE) port map (drive => drive_r, speed => speed_r);
 

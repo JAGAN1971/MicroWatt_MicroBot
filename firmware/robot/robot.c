@@ -5,14 +5,17 @@
 #include "io.h"
 #include "microwatt_soc.h"
 
-#define TRIG  0x01
-#define ECHO  0x02
-#define L_IN1 (1 << 2)
-#define L_IN2 (1 << 3)
-#define R_IN1 (1 << 4)
-#define R_IN2 (1 << 5)
-#define L_EN  (1 << 6)
-#define R_EN  (1 << 7)
+#ifndef PIN_BASE
+#define PIN_BASE 0
+#endif
+#define TRIG  (0x01u << PIN_BASE)
+#define ECHO  (0x02u << PIN_BASE)
+#define L_IN1 (1u << (PIN_BASE + 2))
+#define L_IN2 (1u << (PIN_BASE + 3))
+#define R_IN1 (1u << (PIN_BASE + 4))
+#define R_IN2 (1u << (PIN_BASE + 5))
+#define L_EN  (1u << (PIN_BASE + 6))
+#define R_EN  (1u << (PIN_BASE + 7))
 #define FWD     (L_IN1 | R_IN1 | L_EN | R_EN)
 #define TURN_R  (L_IN1 | R_IN2 | L_EN | R_EN)
 
@@ -81,7 +84,7 @@ int main(void)
 {
         console_init();
         puts("\nROBOT START (OAR mode)\n");
-        writel(0xFD, GPIO_BASE + GPIO_REG_DIR);
+        writel(0xFDu << PIN_BASE, GPIO_BASE + GPIO_REG_DIR);
 
         int state = ST_FWD;
         int stop_count = 0;
