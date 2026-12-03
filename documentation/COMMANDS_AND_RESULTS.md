@@ -832,3 +832,9 @@ Not verified: Digilent Pmod pin numbering, JB electrical behaviour on the board.
 ## Real-time firmware constants: TPUS, LOOP_TICKS (second machine)
 robot.c: TPUS (ticks per us, default 1) scales trigger (15*TPUS), echo-start timeout (1000*TPUS), echo-width limit (25000*TPUS) and cm conversion ((w+29*TPUS)/(58*TPUS)); LOOP_TICKS (default 2000) sets the pause between readings.
 Default build, SCALE=100, 31 cm: d=31 cm FORWARD (unchanged). Build -DTPUS=100 -DLOOP_TICKS=2000, -gSCALE=1 -gDISTANCE=10 --stop-time=2ms: ROBOT START, d=10 cm STOP. VERIFIED against the sensor model (constants from memory, not a datasheet).
+
+## Board configuration in simulation + startup delay (second machine)
+-DPIN_BASE=24 -DTPUS=100 -DLOOP_TICKS=2000, -gSCALE=1 -gDISTANCE=31 -gPIN_BASE=24 --stop-time=3ms: ROBOT START, d=31 cm FORWARD. VERIFIED.
+-DSTARTUP_MS=1 added (motors(0) then wait): first TRIG (GPIO_OUT 01000000) at 1018.7 us, falls at 1034.0 us (15.3 us pulse). VERIFIED.
+Mistake: make clean was run inside microwatt/ (upstream tree), deleting core_tb, sim_*_c.o and git.vhdl; recovered with make in microwatt/. Firmware builds must run in firmware/robot/.
+Board build (not yet verified on hardware): make robot.bin CPPFLAGS="-DPIN_BASE=24 -DTPUS=100 -DLOOP_TICKS=6000000 -DSTARTUP_MS=3000"

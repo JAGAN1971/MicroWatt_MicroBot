@@ -11,6 +11,9 @@
 #ifndef TPUS
 #define TPUS 1
 #endif
+#ifndef STARTUP_MS
+#define STARTUP_MS 0
+#endif
 #ifndef LOOP_TICKS
 #define LOOP_TICKS 2000
 #endif
@@ -91,6 +94,8 @@ int main(void)
         console_init();
         puts("\nROBOT START (OAR mode)\n");
         writel(0xFDu << PIN_BASE, GPIO_BASE + GPIO_REG_DIR);
+        motors(0);
+        wait_ticks((uint64_t)STARTUP_MS * 1000 * TPUS);
 
         int state = ST_FWD;
         int stop_count = 0;
