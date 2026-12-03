@@ -8,6 +8,12 @@
 #ifndef PIN_BASE
 #define PIN_BASE 0
 #endif
+#ifndef TPUS
+#define TPUS 1
+#endif
+#ifndef LOOP_TICKS
+#define LOOP_TICKS 2000
+#endif
 #define TRIG  (0x01u << PIN_BASE)
 #define ECHO  (0x02u << PIN_BASE)
 #define L_IN1 (1u << (PIN_BASE + 2))
@@ -65,19 +71,19 @@ static void motors(uint32_t v)
 static int measure_cm(void)
 {
         writel(TRIG, GPIO_BASE + GPIO_REG_DATA_SET);
-        wait_ticks(15);
+        wait_ticks(15 * TPUS);
         writel(TRIG, GPIO_BASE + GPIO_REG_DATA_CLR);
 
         uint64_t t0 = mftb();
         while (!(readl(GPIO_BASE + GPIO_REG_DATA_IN) & ECHO))
-                if (mftb() - t0 > 1000)
+                if (mftb() - t0 > 1000 * TPUS)
                         return -1;
         uint64_t rise = mftb();
         while (readl(GPIO_BASE + GPIO_REG_DATA_IN) & ECHO)
-                if (mftb() - rise > 25000)
+                if (mftb() - rise > 25000 * TPUS)
                         return -1;
         uint64_t width = mftb() - rise;
-        return (int)((width + 29) / 58);
+        return (int)((width + 29 * TPUS) / (58 * TPUS));
 }
 
 int main(void)
@@ -131,6 +137,6 @@ int main(void)
                         puts("\n");
                         last = act;
                 }
-                wait_ticks(2000);
+                wait_ticks(LOOP_TICKS);
         }
 }

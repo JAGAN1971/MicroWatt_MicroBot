@@ -828,3 +828,7 @@ robot.c: PIN_BASE macro (default 0). robot_tb.vhdl: PIN_BASE generic (default 0)
 Pin map on JB: TRIG bit24/pin1, ECHO bit25/pin2, L_IN1 26/3, L_IN2 27/4, R_IN1 28/7, R_IN2 29/8, L_EN 30/9, R_EN 31/10.
 Simulation: A (default fw+tb) d=31 FORWARD; B (PIN_BASE=24 fw + -gPIN_BASE=24) d=31 FORWARD; C (PIN_BASE=24 fw, default tb) d=-1 STOP (no echo). VERIFIED.
 Not verified: Digilent Pmod pin numbering, JB electrical behaviour on the board.
+
+## Real-time firmware constants: TPUS, LOOP_TICKS (second machine)
+robot.c: TPUS (ticks per us, default 1) scales trigger (15*TPUS), echo-start timeout (1000*TPUS), echo-width limit (25000*TPUS) and cm conversion ((w+29*TPUS)/(58*TPUS)); LOOP_TICKS (default 2000) sets the pause between readings.
+Default build, SCALE=100, 31 cm: d=31 cm FORWARD (unchanged). Build -DTPUS=100 -DLOOP_TICKS=2000, -gSCALE=1 -gDISTANCE=10 --stop-time=2ms: ROBOT START, d=10 cm STOP. VERIFIED against the sensor model (constants from memory, not a datasheet).
