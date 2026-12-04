@@ -838,3 +838,9 @@ Default build, SCALE=100, 31 cm: d=31 cm FORWARD (unchanged). Build -DTPUS=100 -
 -DSTARTUP_MS=1 added (motors(0) then wait): first TRIG (GPIO_OUT 01000000) at 1018.7 us, falls at 1034.0 us (15.3 us pulse). VERIFIED.
 Mistake: make clean was run inside microwatt/ (upstream tree), deleting core_tb, sim_*_c.o and git.vhdl; recovered with make in microwatt/. Firmware builds must run in firmware/robot/.
 Board build (not yet verified on hardware): make robot.bin CPPFLAGS="-DPIN_BASE=24 -DTPUS=100 -DLOOP_TICKS=6000000 -DSTARTUP_MS=3000"
+
+## FuseSoC setup (second machine)
+fusesoc 2.4.7: no "init" command; "fetch uart16550" fails (not needed). microwatt.core line 140 depends on :microwatt:uart16550 (bundled). 
+fusesoc library add microwatt /home/oa/MicroWatt_MicroBot/microwatt in /home/oa/MicroWatt_MicroBot/fpga_build.
+Setup-only run OK: fusesoc run --setup --target=arty_a7-100-nodram microwatt --memory_size=16384 --ram_init_file=.../hello_world/hello_world.hex -> build/microwatt_0.
+Full build with --build not yet confirmed.

@@ -5,3 +5,4 @@ firmware/*/*.elf
 firmware/*/*.bin
 firmware/*/*.hex
 simulation/
+fpga_build/
