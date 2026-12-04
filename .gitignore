@@ -6,3 +6,5 @@ firmware/*/*.bin
 firmware/*/*.hex
 simulation/
 fpga_build/
+vivado*.jou
+vivado*.log

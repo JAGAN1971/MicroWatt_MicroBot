@@ -844,3 +844,7 @@ fusesoc 2.4.7: no "init" command; "fetch uart16550" fails (not needed). microwat
 fusesoc library add microwatt /home/oa/MicroWatt_MicroBot/microwatt in /home/oa/MicroWatt_MicroBot/fpga_build.
 Setup-only run OK: fusesoc run --setup --target=arty_a7-100-nodram microwatt --memory_size=16384 --ram_init_file=.../hello_world/hello_world.hex -> build/microwatt_0.
 Full build with --build not yet confirmed.
+
+## Stock bitstream build (second machine) - CORRECTION and result
+Full build WITH fusesoc run --build --target=arty_a7-100-nodram microwatt --memory_size=16384 --ram_init_file=.../hello_world/hello_world.hex: build exit 0, Bitgen Completed Successfully, 0 errors, 24 warnings, 19 critical warnings (not yet read). Bitstream: fpga_build/build/microwatt_0/arty_a7-100-nodram-vivado/microwatt_0.runs/impl_1/toplevel.bit (and microwatt_0.bit). Implementation about 11 min. Not yet loaded onto the board.
+(The earlier line "Full build ... not yet confirmed" is superseded.)
