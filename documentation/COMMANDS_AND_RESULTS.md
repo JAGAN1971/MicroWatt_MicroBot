@@ -848,3 +848,15 @@ Full build with --build not yet confirmed.
 ## Stock bitstream build (second machine) - CORRECTION and result
 Full build WITH fusesoc run --build --target=arty_a7-100-nodram microwatt --memory_size=16384 --ram_init_file=.../hello_world/hello_world.hex: build exit 0, Bitgen Completed Successfully, 0 errors, 24 warnings, 19 critical warnings (not yet read). Bitstream: fpga_build/build/microwatt_0/arty_a7-100-nodram-vivado/microwatt_0.runs/impl_1/toplevel.bit (and microwatt_0.bit). Implementation about 11 min. Not yet loaded onto the board.
 (The earlier line "Full build ... not yet confirmed" is superseded.)
+
+## Board BRAM sizing, v2 firmware controls, Vivado 32 KB build, and QSPI flash (Arty A7-100T)
+- Catch before rebuild: `firmware/robot/powerpc.lds` places `__stack_top` at `0x5080` (20,608 B), which wraps modulo `16384` into `.text` (`0x1080`) under default `memory_size=16384`. Fixed by building `arty_a7-100-nodram` with `--memory_size=32768` (8 x `RAMB36E1`).
+- `firmware/robot/Makefile`: added `robot_board.hex` target (`BOARD_CPPFLAGS = -DPIN_BASE=24 -DTPUS=100 -DLOOP_TICKS=6000000 -DSTARTUP_MS=3000 -DPWM_PERIOD_TICKS=100000`).
+- `firmware/robot/robot.c`: added `median3` filter, `NO_ECHO_RESET_PASSES=3`, `SLOW_CM=50` / `SW1` 50% 1 kHz software PWM (`wait_with_pwm`), `ST_REV` backup (`d <= 18 cm`, `REV_PASSES=3`), `CLEAR_CM=55`, `MAX_TURN_PASSES=40` timeout + direction flip, `SW0` safety kill (`SAFE (SW0)`), and `LD1`-`LD3` RGB status (`LED_MASK=0x1FF`).
+- GHDL verification (`robot_tb`, `robot.bin` 6,488 B):
+  - `DISTANCE=0` (`300us`): `TRIG` pulses only, motors `00000000`.
+  - `DISTANCE=15` (`300us`): 4 stop passes -> `GPIO_OUT=000000E8` (`REVERSE`) at `@220645ns`, `SPEED L/R` negative.
+  - `DISTANCE=31 / 60` (`300us`): `GPIO_OUT=000000D4`, `SPEED L/R` ramps to `1000`.
+  - `RANDOM_OBS=1` (`2ms`, `SCALE=100`, `GAIN=100`, `TURN_GAIN=10`): `2000` `POSE` lines, `OBS` `slot=0` `(129.90, 3.84)` and `slot=1` `(6.67, 74.87)`; verified `STOP` (506 us) -> `REV` (640 us) -> `TURN` (730 us) -> `CLEAR` (1375 us) -> `OBS 2`.
+- Vivado 2025.1 (`arty_a7-100-nodram`, `--memory_size=32768 --ram_init_file=.../robot_board.hex`): `robot_board.bin` 6,776 B (`robot_board.hex` 14,399 B); LUTs `20,207/63,400` (`31.87%`), FFs `12,160/126,800` (`9.59%`), BRAM `44.5/135` (`32.96%`), DSP `36/240` (`15.00%`); `WNS=+0.059 ns`, `WHS=+0.012 ns`, `0` failing endpoints, `microwatt_0.bit` `2.3M`.
+- QSPI flash & cold boot: `openFPGALoader -b arty_a7_100t -f --verify microwatt_0.bit` erased/wrote/verified `S25FL128S` (`0x00000000..0x00250000`, `100%`). UART `/dev/ttyUSB1` (`115200 8N1`) observed `ROBOT START (OAR mode v2)` and `d=-1 cm STOP (no echo)`. Live wired HC-SR04/motor chassis test on Pmod JB remains pending.

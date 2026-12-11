@@ -29,8 +29,26 @@ robot.hex: robot.bin
 	$(MW)/scripts/bin2hex.py $^ > robot.hex.tmp
 	mv -f robot.hex.tmp robot.hex
 
+BOARD_CPPFLAGS = -DPIN_BASE=24 -DTPUS=100 -DLOOP_TICKS=6000000 -DSTARTUP_MS=3000 -DPWM_PERIOD_TICKS=100000
+
+robot_board.o: robot.c
+	$(CC) $(BOARD_CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+console_board.o: $(MW)/lib/console.c
+	$(CC) $(BOARD_CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+robot_board.elf: robot_board.o head.o console_board.o
+	$(LD) $(LDFLAGS) -o $@ $^
+
+robot_board.bin: robot_board.elf
+	$(OBJCOPY) -O binary $^ $@
+
+robot_board.hex: robot_board.bin
+	$(MW)/scripts/bin2hex.py $^ > $@.tmp
+	mv -f $@.tmp $@
+
 clean:
-	@rm -f *.o robot.elf robot.bin robot.hex
+	@rm -f *.o robot.elf robot.bin robot.hex robot_board.elf robot_board.bin robot_board.hex
 distclean: clean
 	rm -f *~
 
